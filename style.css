@@ -480,6 +480,23 @@ main {
   line-height: 1.6;
 }
 
+.bus-tip {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--md-shape-md);
+  background: var(--md-surface);
+  border-left: 3px solid var(--md-primary);
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--md-on-surface);
+}
+
+.bus-tip strong {
+  display: block;
+  color: var(--md-primary);
+  margin-bottom: 2px;
+}
+
 .sub-card {
   background: var(--md-surface-lowest);
   border: 1px solid var(--md-outline-variant);
