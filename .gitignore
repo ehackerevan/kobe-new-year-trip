@@ -1,0 +1,12 @@
+# Local preview, build, and QA artifacts
+qa/
+__pycache__/
+server.pid
+server.stdout.log
+server.stderr.log
+build.py
+serve.py
+verify.py
+build-info.json
+*.log
+*.pid
