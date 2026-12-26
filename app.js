@@ -3,14 +3,17 @@ const data = window.TRIP_DATA;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const map = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-const outside = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
+const outside = (url, label, ariaLabel) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"${ariaLabel ? ` aria-label="${esc(ariaLabel)}"` : ''}>${esc(label)} ↗</a>`;
 const queries = Object.fromEntries(data.transport_timetable.queries.map(q => [q.id, q]));
 const legs = Object.fromEntries(data.transport_timetable.legs.map(l => [l.id, l]));
+const soloFoods = data.integrated_supplement.solo_foods || [];
+const soloFoodById = Object.fromEntries(soloFoods.map(f => [f.id, f]));
 
 let selected = 0;
 let tab = 'schedule';
 let mobileView = 'schedule';
 let shopFilter = 'all';
+let foodFilter = 'all';
 
 const days = [
   {
@@ -30,7 +33,7 @@ const days = [
           ['07:00 台灣', '抵達台中國際機場報到', '航廈與櫃檯以機票公告為準。'],
           ['09:00 台灣 → 12:30 日本', 'JX306 台中 → 神戶', '飛行時間 2 小時 30 分。'],
           ['12:30–14:25', '入境領行李 → 搭車至三宮寄放行李', '抵 T2 後步行 5–6 分至「神戶空港站」，搭 Port Liner 往三宮（約 18 分、¥340），再步行 3–5 分至飯店。', '機場免費聯絡巴士：T2 ⇄ T1 連通道可免費搭乘（約 2–3 分，直接上車免刷卡）。若 Port Liner 停駛，T2 外改搭神姬巴士往三宮（¥340、可嗶 Suica／ICOCA）。'],
-          ['14:25–14:45', '外帶簡餐、整理上山保暖衣物', '超商外帶飯糰麵包為主，帶好圍巾與手套。']
+          ['14:25–14:45', '外帶簡餐、整理上山保暖衣物', '超商或三宮名店外帶麵包飯糰為主，帶好圍巾與手套。', '', { title: 'Tabelog 一人外帶簡餐（兼隔日早餐）', ids: ['kobe-comme-chinois', 'kobe-isuzu'] }]
         ]
       },
       {
@@ -45,8 +48,8 @@ const days = [
       {
         label: '晚餐與神戶雙夜拍景點',
         items: [
-          ['18:55–19:45', '三宮晚餐（順路可逛神戶阪急）', '飯後先在超商買明天清晨早餐與飲水；若還有體力可趁 20:00 前去神戶阪急新館 2F（NOSE SHOP）買香水。'],
-          ['19:45–20:15', '舊居留地イルミネーション（明石町筋）', '三宮步行約 8 分抵達；17:00–22:00 歐風建築配樹燈，20:00 後人少好拍。'],
+          ['18:55–19:45', '三宮晚餐（順路可逛神戶阪急）', '飯後先在超商或 Isuzu Bakery 買明天清晨早餐與飲水；若還有體力可趁 20:00 前去神戶阪急新館 2F（NOSE SHOP）買香水。', '', { title: 'Tabelog 一人晚餐前 2 名（12/29 週二營業）', ids: ['kobe-ippei', 'kobe-marutaka'] }],
+          ['19:45–20:15', '舊居留地イルミネーション（明石町筋）', '三宮步行約 8 分抵達；17:00–22:00 歐風建築配樹燈，20:00 後人少好拍。', '', { title: '順路一人熱食點心', ids: ['kobe-ikkanro'] }],
           ['20:15–20:30', '步行前往 TOTTEI PARK', '從舊居留地一路往海邊新港町 2-1 走，預留 12–15 分鐘移動。'],
           ['20:30–21:00', 'TOTTEI PARK イルミナイト - JEWEL GLOW -（最推薦）', '免費入場（日沒～23:00），主打「緑の丘」階梯燈海與神戶港夜景；12/31 14:00 後管制，今晚拍最順。'],
           ['21:00–21:25', '返回飯店辦理入住休息', '預留 25 分返程確保 21:30 前回房（若下山延誤至 19:30，舊居留地與 TOTTEI 二選一，優先 TOTTEI）。', '回飯店交通：步行約 20–23 分；累了建議搭計程車約 5 分，或於「アリーナ前」搭 Port Loop 巴士往「三宮駅前」（約 10 分、¥230，後門上、前門下車嗶 Suica／ICOCA；晚間末班參考約 21:07）。']
@@ -60,14 +63,26 @@ const days = [
         '若 15:30 仍未離開三宮，直接取消上山改逛市區。'
       ]],
       ['強風或纜車停駛，改逛神戶市區', [
-        '北野異人館街區 → 南京町（老祥記）→ 舊居留地點燈 → 神戶港 Harborland 夜景。',
+        '北野異人館街區（西村珈琲本店歇腳）→ 三宮明石燒 たちばな → 南京町（老祥記）→ 舊居留地點燈 → 神戶港 Harborland 夜景。',
         '也可把港邊改為 TOTTEI PARK JEWEL GLOW 拍燈海，最晚 20:30 離園、21:15 回房。',
         '風雨過大則略過港邊提早回飯店。'
       ]],
       ['下山排隊延遲', [
         '不硬追 5 分鐘轉乘，直接搭現場下一班。',
-        '取消舊居留地散步，優先吃晚餐、買隔日早餐與回飯店。'
+        '取消舊居留地散步，優先吃晚餐（丸高中華そば營業至凌晨）、買隔日早餐與回飯店。'
       ]]
+    ],
+    foodBackups: [
+      {
+        title: '三宮晚餐備案（主選客滿或想快速完食）',
+        note: '皆位於三宮步行 3–5 分圈內、適合一人用餐。',
+        ids: ['kobe-akaman', 'kobe-yoshibei', 'kobe-honjoken']
+      },
+      {
+        title: '神戶市區備案小吃（若摩耶山停駛改逛市區）',
+        note: '串聯北野、三宮地下街與南京町的一人點心與喫茶選擇。',
+        ids: ['kobe-roshoki', 'kobe-tachibana', 'kobe-nishimura']
+      }
     ]
   },
   {
@@ -87,15 +102,15 @@ const days = [
           ['05:15–05:35', '房內吃早餐、整理隨身物品', '吃前晚買好的餐點，本日不吃飯店早餐。'],
           ['05:45–08:35', '三ノ宮 → 京都 → 東福寺 → 清水五条', '06:00 前到月台搭 06:09 快速；下車步行上山約 08:25–08:35 到寺前。'],
           ['08:35–09:35', '清水寺參拜', '預留約 1 小時參拜與拍照。'],
-          ['09:35–11:00', '產寧坂、二年坂、八坂之塔散步', '11:00 準時開始往清水五条站移動。']
+          ['09:35–11:00', '產寧坂、二年坂、八坂之塔散步', '11:00 準時開始往清水五条站移動；已排除週三公休與 11:00 後才開的店家。', '', { title: 'Tabelog 清水坂～八坂之塔前 2 名（週三上午營業）', ids: ['kyoto-arabica', 'kyoto-fujinami'] }]
         ]
       },
       {
         label: '宇治抹茶午後',
         items: [
           ['11:00–13:00', '清水五条 → 中書島 → 三室戸 → 宇治本店', '11:35 前到清水五条站，搭 11:45 京阪電車。'],
-          ['13:00–15:15', '伊藤久右衛門宇治本店（抹茶午餐）', '到店先抽號碼牌登記候位。'],
-          ['15:15–16:00', '宇治橋散步、買伴手禮（選配）', '時間不夠直接省略，不強塞宇治上神社。']
+          ['13:00–15:15', '伊藤久右衛門宇治本店（抹茶午餐）', '到店先抽號碼牌登記候位；候位過久可直接改吃下方高分一人蕎麥麵。', '', { title: 'Tabelog 宇治午餐前 2 名（主選＋高分備案）', ids: ['uji-itohkyuemon', 'uji-shubaku'] }],
+          ['15:15–16:00', '宇治橋散步、買伴手禮（選配）', '時間不夠直接省略，不強塞宇治上神社；沿宇治橋往 JR 宇治站可順路買茶點。', '', { title: '往 JR 宇治站順路前 2 名茶點＆外帶', ids: ['uji-tsuen', 'uji-nakamura'] }]
         ]
       },
       {
@@ -104,7 +119,7 @@ const days = [
           ['16:00–16:30', '步行至 JR 宇治站候車', '16:30 前抵達站內，準備搭 16:37 列車。'],
           ['16:30–18:15', 'JR 宇治 → 京都 → 三ノ宮', '16:37 發車，18:07 抵三ノ宮。'],
           ['18:15–19:15', '順路買神戶阪急香水、回飯店放東西', '三宮站旁神戶阪急新館 2F（NOSE SHOP）可買 Essential Parfums 與 BDK，買完走 5 分回飯店稍作休息。'],
-          ['19:30–20:45', '神戶牛晚餐', '候選：Misono／八坐和（建議行前確認訂位）。']
+          ['19:30–20:45', '神戶牛晚餐', '單人吧台首選：Mouriya 三宮店／Steak Land（更多訂位與燒肉備選見「備案」分頁）。', '', { title: 'Tabelog 單人友善神戶牛前 2 名', ids: ['kobe-mouriya', 'kobe-steakland'] }]
         ]
       }
     ],
@@ -114,13 +129,25 @@ const days = [
         '約 09:20 到寺前，縮短老街停留至 11:00，仍搭 11:45 前往宇治。'
       ]],
       ['宇治候位太久', [
-        '若 14:00 仍需久候，改選其他可立即入座的店家或外帶。',
+        '若 14:00 仍需久候，改吃しゅばく（Tabelog 3.67 手打蕎麥）或直接外帶通圓茶糰子、中村藤吉生茶凍。',
         '15:15 準時收尾，16:00 起往 JR 宇治站移動。'
       ]],
       ['錯過 16:37 回程列車', [
         '立即查詢下一班往京都與三ノ宮列車，縮短飯店休息時間。',
         '若有訂位，盡早致電餐廳告知調整時間。'
       ]]
+    ],
+    foodBackups: [
+      {
+        title: '清水坂～產寧坂散步小吃備案',
+        note: '週三上午 10:00 營業；想多吃泡芙或熱呼呼鹹食點心可順路加點。',
+        ids: ['kyoto-kyoami', 'kyoto-yubacheese']
+      },
+      {
+        title: '神戶牛晚餐備案（線上單人預約／燒肉／元祖老店）',
+        note: '若 Mouriya 與 Steak Land 訂位客滿，或想改吃神戶牛燒肉時的替代選擇。',
+        ids: ['kobe-toramatsu', 'kobe-yazawa-yakiniku', 'kobe-misono']
+      }
     ]
   },
   {
@@ -148,9 +175,9 @@ const days = [
         label: '午後難波、日本橋與心齋橋',
         items: [
           ['12:35–13:20', '箕面萱野 → 地鐵難波站', '搭 12:35 列車，13:09 抵難波，出站步行至餐廳。'],
-          ['13:20–14:05', '難波午餐', '先用餐補充體力再逛街。'],
+          ['13:20–14:05', '難波午餐', '先用餐補充體力再逛街；12/31 大晦日店家可能提早售完或調整營業。', '', { title: 'Tabelog 難波一人午餐前 2 名（12/31 請留意提早打烊）', ids: ['osaka-joroku', 'osaka-chitose'] }],
           ['14:05–14:55', '日本橋電電街／オタロード', '跨年日店家可能提早打烊，抓約 50 分鐘逛重點。'],
-          ['14:55–15:45', '法善寺橫丁 → 道頓堀 → 心齋橋 PARCO', '由南往北一路逛不折返；順路在心齋橋 PARCO 買 BAUM，逛完即在御堂筋線心齋橋站旁。']
+          ['14:55–15:45', '法善寺橫丁 → 道頓堀 → 心齋橋 PARCO', '由南往北一路逛不折返；順路在心齋橋 PARCO 買 BAUM，逛完即在御堂筋線心齋橋站旁。', '', { title: '沿線 Tabelog 一人小吃前 2 名', ids: ['osaka-meoto', 'osaka-wanaka'] }]
         ]
       },
       {
@@ -160,7 +187,7 @@ const days = [
           ['16:00–17:00', '梅田一次買齊 5 瓶香水（12/31 百貨 18:00 打烊）', '先上 LUCUA 1100 9F 梅田蔦屋書店買 J-Scent（柚子、焙茶），再走 5 分到阪急梅田 3F Fragrance Selection 買其餘 3 款（1/1 全館公休，務必今天買完）。'],
           ['17:00–17:30', '御堂筋イルミネーション 2026（藍調黃金時段）', '12/31 最後一晚 17:00 剛亮燈，搭配 16:58 日落後的深藍天空最美！梅田南側與難波西口皆為點燈範圍，從容拍足 30 分鐘。'],
           ['17:30–18:15', 'JR 大阪站搭新快速直回三ノ宮', '預留 15 分走回 JR 大阪站（下り往三ノ宮，每 15 分一班：17:30／17:45／18:00），搭 17:45 新快速 21 分直達三ノ宮（¥420），回飯店放戰利品。'],
-          ['18:15–22:30', '三宮晚餐、整理與休息', '仍有逾 4 小時休息空檔；明天搭機，跨年參拜量力而為。'],
+          ['18:15–22:30', '三宮晚餐、整理與休息', '仍有逾 4 小時休息空檔；跨年夜許多獨立老店公休，若前 2 名未開請切換「備案」分頁的保底店家。', '', { title: 'Tabelog 三宮跨年夜一人晚餐前 2 名（行前確認 12/31 營業）', ids: ['kobe-saba', 'kobe-yazawa-ramen'] }],
           ['22:45–01:00', '生田神社跨年初詣（選配）', '00:00 開門（正面第二鳥居進、西門出），最晚 00:40 離開、01:00 前回房。']
         ]
       }
@@ -180,6 +207,23 @@ const days = [
       ['深夜跨年與元旦清晨擇一', [
         '若跨年夜已外出，元旦早上就好好睡覺，不再跑清晨參拜。'
       ]]
+    ],
+    foodBackups: [
+      {
+        title: '難波午餐備案（12/31 主選售完或排隊過長時）',
+        note: '大晦日熱呼呼烏龍麵與經典浪花洋食備案。',
+        ids: ['osaka-imai', 'osaka-jyutei']
+      },
+      {
+        title: '道頓堀～心齋橋小吃＆大阪燒備案',
+        note: '若時間充裕想吃百名店大阪燒，或戎橋筋順手外帶熱豬肉包。',
+        ids: ['osaka-ajinoya', 'osaka-551', 'osaka-chibo']
+      },
+      {
+        title: '三宮跨年夜晚餐保底備案（獨立店休館時）',
+        note: 'JR 三宮東口與地下街的高翻桌率保底選項，距飯店步行 3–5 分。',
+        ids: ['kobe-daiichiasahi', 'kobe-honjoken']
+      }
     ]
   },
   {
@@ -364,9 +408,71 @@ function legList(ids) {
   }).join('')}</ul>`;
 }
 
+const primaryFoodIds = new Set(
+  days.flatMap(d => d.groups.flatMap(g => g.items.flatMap(it => (it[4] && it[4].ids) || [])))
+);
+
+function renderFoodPickItems(ids) {
+  const items = (ids || []).map(id => soloFoodById[id]).filter(Boolean);
+  if (!items.length) return '';
+  return `<ul class="food-pick-list">
+    ${items.map(f => `
+      <li class="food-pick-item">
+        <div class="food-pick-head">
+          <span class="food-pick-name">${esc(f.name)}</span>
+          ${f.score ? `<span class="tabelog-score" aria-label="Tabelog 評分 ${esc(f.score)}">★ ${esc(f.score)}</span>` : ''}
+          ${f.award ? `<span class="award-badge">${esc(f.award)}</span>` : ''}
+        </div>
+        <p class="food-pick-desc">${esc(f.signature)} — ${esc(f.soloTip)}</p>
+        <p class="food-pick-meta">${esc(f.budget)} · ${esc(f.hours)}</p>
+        <div class="food-pick-actions">
+          ${outside(map(f.mapQuery), '地圖', `地圖：${f.name}`)}
+          ${outside(f.tabelogUrl, 'Tabelog', `Tabelog：${f.name}`)}
+        </div>
+      </li>
+    `).join('')}
+  </ul>`;
+}
+
+function renderFoodPick(foodPick, hasBackups) {
+  if (!foodPick || !foodPick.ids || !foodPick.ids.length) return '';
+  const items = foodPick.ids.map(id => soloFoodById[id]).filter(Boolean);
+  if (!items.length) return '';
+  return `
+    <details class="food-tip" open>
+      <summary>
+        <span class="food-tip-summary-text">
+          <span>${esc(foodPick.title)}</span>
+          <span class="food-tip-count">${items.length} 家</span>
+        </span>
+      </summary>
+      ${renderFoodPickItems(foodPick.ids)}
+      ${hasBackups ? `<button type="button" class="food-backup-jump" data-jump-backup>更多備選餐廳與小吃（見「備案」分頁）→</button>` : ''}
+    </details>
+  `;
+}
+
+function renderBackupFoods(foodBackups) {
+  if (!foodBackups || !foodBackups.length) return '';
+  return `
+    <h2 class="transport-group-title" id="backup-foods">備用餐廳與小吃</h2>
+    <p class="transport-group-sub">主選客滿、公休或行程調整時的一人替代名單</p>
+    <div class="card-stack">
+      ${foodBackups.map(group => `
+        <article class="backup-food-card">
+          <h3>${esc(group.title)}</h3>
+          ${group.note ? `<p class="backup-food-note">${esc(group.note)}</p>` : ''}
+          ${renderFoodPickItems(group.ids)}
+        </article>
+      `).join('')}
+    </div>
+  `;
+}
+
 function render() {
   const d = days[selected];
   const source = data.days[selected];
+  const hasFoodBackups = Boolean(d.foodBackups && d.foodBackups.length);
 
   $('#dates').innerHTML = days.map((x, i) =>
     `<a class="date-link" href="#day-${i + 1}/${tab}" data-day-index="${i}" ${i === selected ? 'aria-current="date"' : ''}>
@@ -416,13 +522,14 @@ function render() {
         <div class="period-group">
           <h2 class="period-label">${esc(g.label)}</h2>
           <ol class="card-stack">
-            ${g.items.map(([time, act, note, busTip]) => `
+            ${g.items.map(([time, act, note, busTip, foodPick]) => `
               <li class="event-card">
                 <div class="event-time">${esc(time)}</div>
                 <div class="event-body">
                   <h3>${esc(act)}</h3>
                   <p>${esc(note)}</p>
                   ${busTip ? `<div class="bus-tip"><strong>公車／巴士搭法</strong>${esc(busTip)}</div>` : ''}
+                  ${renderFoodPick(foodPick, hasFoodBackups)}
                 </div>
               </li>
             `).join('')}
@@ -499,6 +606,7 @@ function render() {
           </article>
         `).join('')}
       </div>
+      ${renderBackupFoods(d.foodBackups)}
     </section>
 
     <nav class="day-end" aria-label="前後日期">
@@ -518,6 +626,14 @@ function render() {
         switchTab(names[next]);
         $('#tab-' + names[next]).focus();
       }
+    });
+  });
+
+  document.querySelectorAll('[data-jump-backup]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      switchTab('backup');
+      const target = $('#backup-foods');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 }
@@ -564,7 +680,7 @@ let touchStartY = 0;
 let touchValid = false;
 $('#content').addEventListener('touchstart', e => {
   if (window.innerWidth > 760 || !['schedule', 'transport', 'backup'].includes(mobileView)) return;
-  if (e.target.closest('.filter-chips, .table-wrapper, a, button, input')) {
+  if (e.target.closest('.filter-chips, .table-wrapper, a, button, input, summary')) {
     touchValid = false;
     return;
   }
@@ -711,8 +827,61 @@ const checks = [
   '退稅商品與單據備齊，先查驗再托運'
 ];
 
+function renderGuideFoods() {
+  const filtersEl = $('#food-filters');
+  const listEl = $('#guide-food-list');
+  if (!filtersEl || !listEl) return;
+
+  const filterDefs = [
+    ['all', `全部 (${soloFoods.length})`],
+    ['kobe', `神戶三宮 (${soloFoods.filter(f => f.areaKey === 'kobe').length})`],
+    ['kobe-beef', `神戶牛 (${soloFoods.filter(f => f.areaKey === 'kobe-beef').length})`],
+    ['kyoto', `京都清水寺 (${soloFoods.filter(f => f.areaKey === 'kyoto').length})`],
+    ['uji', `宇治 (${soloFoods.filter(f => f.areaKey === 'uji').length})`],
+    ['osaka', `大阪難波・道頓堀 (${soloFoods.filter(f => f.areaKey === 'osaka').length})`]
+  ];
+
+  filtersEl.innerHTML = filterDefs.map(([key, label]) =>
+    `<button type="button" data-food-filter="${key}" aria-pressed="${foodFilter === key}">${label}</button>`
+  ).join('');
+
+  filtersEl.querySelectorAll('[data-food-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      foodFilter = btn.dataset.foodFilter;
+      renderGuideFoods();
+    });
+  });
+
+  const visible = foodFilter === 'all'
+    ? soloFoods
+    : soloFoods.filter(f => f.areaKey === foodFilter);
+
+  listEl.innerHTML = visible.map(f => {
+    const isPrimary = primaryFoodIds.has(f.id);
+    return `
+    <article class="food">
+      <div class="food-top-meta">
+        <span class="food-area">${esc(f.area)}</span>
+        <span class="role-badge ${isPrimary ? 'is-primary' : 'is-backup'}">${isPrimary ? '行程主選' : '備案'}</span>
+        <span class="food-day-tag">${esc(f.day)} · ${esc(f.slot)}</span>
+      </div>
+      <div class="food-heading-row">
+        <h3>${esc(f.name)}</h3>
+        ${f.score ? `<span class="tabelog-score" aria-label="Tabelog 評分 ${esc(f.score)}">★ ${esc(f.score)}</span>` : ''}
+        ${f.award ? `<span class="award-badge">${esc(f.award)}</span>` : ''}
+      </div>
+      <p><strong>招牌：</strong>${esc(f.signature)}<br><strong>一人亮點：</strong>${esc(f.soloTip)}</p>
+      <p class="food-sub-meta">${esc(f.kind)} · 預算 ${esc(f.budget)} · ${esc(f.location)}<br>營業：${esc(f.hours)}</p>
+      <div class="food-pick-actions">
+        ${outside(map(f.mapQuery), '地圖', `地圖：${f.name}`)}
+        ${outside(f.tabelogUrl, 'Tabelog', `Tabelog：${f.name}`)}
+      </div>
+    </article>
+  `;
+  }).join('');
+}
+
 function renderGuide() {
-  const m = data.integrated_supplement;
   $('#guide-content').innerHTML =
     detail('航班與住宿', `<dl class="facts">
       <dt>去程 JX306</dt><dd>12/29 台中 09:00（台灣）→ 神戶 12:30（日本），07:00 抵達台中機場。</dd>
@@ -728,14 +897,11 @@ function renderGuide() {
       <dt>餐飲</dt><dd>NT$5,500–7,000</dd>
       <dt>購物與雜支</dt><dd>NT$2,700–4,031（含 eSIM、保險與備用金）</dd>
     </dl>`) +
-    detail('11 間美食清單', `${m.foods.map(([area, name, item]) => `
-      <div class="food">
-        <span class="food-area">${esc(area)}</span>
-        <h3>${esc(name)}</h3>
-        <p>${esc(item)}</p>
-        ${outside(map(name + ' ' + area), '查看地圖')}
-      </div>
-    `).join('')}`) +
+    detail(`Tabelog 一人美食與小吃（${soloFoods.length} 間）`, `
+      <p class="food-guide-note">依 4 天動線與星期公休日篩選的獨旅友善餐廳與小吃（吧台座、快速外帶或單人可預約）。12/29–12/31 適逢日本年末年始，出發前建議點 Tabelog 或店方社群確認臨時營業時間。</p>
+      <div class="filter-chips food-filters" id="food-filters" role="group" aria-label="篩選美食地區"></div>
+      <div id="guide-food-list" class="guide-food-list"></div>
+    `) +
     detail('公車與巴士搭乘方式總整理', `
       <div class="detail-section">
         <h3>什麼是「交通 IC 卡」？</h3>
@@ -769,21 +935,21 @@ function renderGuide() {
         <strong>期間：</strong>2026/12/26–2027/02/28（日沒～23:00）<br>
         <strong>亮點：</strong>可走上去的「緑の丘」階梯燈海與神戶港夜景。<br>
         <strong>注意：</strong>12/31 14:00 後因露營活動禁止非參加者入場，建議排在 Day 1（12/29）晚上順路去；元旦清晨 05:00 後重新開放。</p>
-        ${outside(map('TOTTEI PARK 神戸市中央区新港町2-1'), '開啟 Google 地圖')}
+        ${outside(map('TOTTEI PARK 神戸市中央区新港町2-1'), '開啟 Google 地圖', '開啟 Google 地圖：TOTTEI PARK')}
       </div>
       <div class="detail-section">
         <h3>神戶｜舊居留地イルミネーション（明石町筋）</h3>
         <p><strong>地點：</strong>明石町筋（JR 元町站或地下鐵舊居留地・大丸前站出來即是）<br>
         <strong>期間：</strong>2026/10/02–2027/02/28（17:00–22:00）<br>
         <strong>亮點：</strong>就在原本規劃的散步路線上，歐風建築配樹燈很好拍。</p>
-        ${outside(map('神戶 舊居留地 明石町筋'), '開啟 Google 地圖')}
+        ${outside(map('神戶 舊居留地 明石町筋'), '開啟 Google 地圖', '開啟 Google 地圖：神戶舊居留地')}
       </div>
       <div class="detail-section">
         <h3>大阪｜御堂筋イルミネーション 2026</h3>
         <p><strong>地點：</strong>梅田一路延伸到難波西口<br>
         <strong>期間：</strong>2026/11/03–12/31（17:00 左右～25:00）<br>
         <strong>亮點：</strong>Day 3（12/31）17:00 從難波搭車回神戶前，剛好趕上最後一晚剛點燈。</p>
-        ${outside(map('御堂筋 難波西口 大阪'), '開啟 Google 地圖')}
+        ${outside(map('御堂筋 難波西口 大阪'), '開啟 Google 地圖', '開啟 Google 地圖：御堂筋')}
       </div>
     `) +
     detail('出發前檢查清單', `
@@ -851,6 +1017,8 @@ function renderGuide() {
         ].map(([label, url]) => `<li>${outside(url, label)}</li>`).join('')}
       </ul>
     `);
+
+  renderGuideFoods();
 
   let saved = {};
   try {
