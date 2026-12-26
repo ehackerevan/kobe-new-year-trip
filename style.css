@@ -641,6 +641,75 @@ main {
   text-decoration: none;
 }
 
+.food-backup-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 24px);
+  min-height: 44px;
+  margin: 0 12px 10px;
+  padding: 6px 14px;
+  border: 1px dashed var(--md-outline-variant);
+  border-radius: var(--md-shape-pill);
+  background: var(--md-surface-lowest);
+  color: var(--md-primary);
+  font-size: var(--text-small);
+  font-weight: 500;
+  transition: background-color 160ms var(--ease-m3);
+}
+
+.food-backup-jump:hover {
+  background: var(--md-primary-container);
+}
+
+.backup-food-card {
+  background: var(--md-surface-lowest);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-lg);
+  padding: 16px 20px;
+}
+
+.backup-food-card h3 {
+  font-size: var(--text-body);
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--md-on-surface);
+}
+
+.backup-food-note {
+  font-size: var(--text-small);
+  color: var(--md-on-surface-variant);
+  margin: 0 0 12px;
+}
+
+.backup-food-card .food-pick-list {
+  padding: 0;
+}
+
+.backup-food-card .food-pick-item {
+  background: var(--md-surface);
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: var(--md-shape-pill);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.role-badge.is-primary {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+.role-badge.is-backup {
+  background: var(--md-surface-container);
+  color: var(--md-on-surface-variant);
+}
+
 .sub-card {
   background: var(--md-surface-lowest);
   border: 1px solid var(--md-outline-variant);
@@ -1639,7 +1708,8 @@ footer p {
   }
 
   .leg-card,
-  .backup-card {
+  .backup-card,
+  .backup-food-card {
     padding: 16px;
   }
 
@@ -1668,6 +1738,11 @@ footer p {
 
   .food-pick-list {
     padding: 6px 10px 10px;
+  }
+
+  .food-backup-jump {
+    width: calc(100% - 20px);
+    margin: 0 10px 10px;
   }
 
   .detail-body {
