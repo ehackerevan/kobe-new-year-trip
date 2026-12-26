@@ -15,71 +15,214 @@ let shopFilter = 'all';
 const days = [
   {
     short: '神戶夜景',
-    title: '神戶，從山上看夜景',
-    intro: '抵達三宮，寄放行李，再搭車上摩耶山。晚餐後先買好明天的早餐。',
-    focus: '14:50 到巴士站 · 17:30 開始下山排隊',
-    detail: '15:00 巴士是主選；15:30 還沒離開三宮，就改市區。21:30 前回飯店。',
+    dateLabel: '12 月 29 日（二）',
+    title: '神戶 · 摩耶山夜景',
+    focus: '14:50 到巴士站 · 17:30 排隊下山',
+    detail: '搭 15:00 巴士上山；若 15:30 還沒離開三宮改逛市區，21:30 前回飯店。',
     main: ['A01', 'A03', 'A07', 'A08', 'A11', 'A12', 'A13', 'A14'],
     backup: ['A02', 'A05', 'A06', 'A09', 'A10'],
     places: ['摩耶山 掬星台', '神戶 舊居留地', '相鉄フレッサイン 神戸三宮'],
-    notes: '虹の駅下山轉纜車僅 5 分鐘，屬條件接續；錯過 18:00 纜車也可能趕不上 18:15 巴士。',
+    notes: '虹の駅下山轉纜車僅 5 分鐘；錯過 18:00 纜車可能趕不上 18:15 巴士，請改搭現場下一班。',
+    groups: [
+      {
+        label: '出發與抵達神戶',
+        items: [
+          ['07:00 台灣', '抵達台中國際機場報到', '航廈與櫃檯以機票公告為準。'],
+          ['09:00 台灣 → 12:30 日本', 'JX306 台中 → 神戶', '飛行時間 2 小時 30 分。'],
+          ['12:30–14:30', '入境領行李 → 搭車至三宮寄放行李', 'T2 走至神戶空港站搭 Port Liner 到三宮，再步行至飯店。'],
+          ['14:30–14:40', '快速午餐、準備上山衣物', '以外帶為主，帶好圍巾、手套。']
+        ]
+      },
+      {
+        label: '摩耶山夜景',
+        items: [
+          ['14:40–15:00', '前往三宮駅ターミナル前 3 號乘車處', '14:50 到站候車，搭 15:00 巴士。'],
+          ['15:00–16:25', '18 系統巴士接纜車上山', '巴士 15:00→15:29，轉 15:40／16:00 兩段纜車，16:05 抵山頂。'],
+          ['17:00–17:30', '掬星台看夜景', '山頂風大寒冷，強風或停駛則改市區行程。'],
+          ['17:30–19:30', '排隊搭纜車下山回三宮', '目標 17:50 空中纜車 → 18:00 纜車 → 18:15 巴士 → 18:39 JR。']
+        ]
+      },
+      {
+        label: '晚餐與休息',
+        items: [
+          ['19:30–20:15', '三宮晚餐', '飯後先到超商買好明天清晨的早餐與飲水。'],
+          ['20:15–21:00', '舊居留地散步（選配）', '點燈 17:00–22:00；若下山延遲可直接略過。'],
+          ['21:30 前', '返回飯店辦理入住休息', '早點休息，準備隔天 05:45 出門。']
+        ]
+      }
+    ],
     backups: [
-      ['入境慢了，改經灘站', '趕不上 15:00 直達巴士，可搭三ノ宮 15:13→灘 15:15，至北口轉 15:27→15:46 的 102 系統；接 16:00 纜車、16:20 空中纜車，16:25 到山頂。15:30 仍未離開三宮就取消上山。'],
-      ['強風停駛，留在神戶', '15:30 南京町／元町，16:30 舊居留地，17:15 港邊，之後晚餐。風雨大刪港邊，提早回房。北野各館晚間入場未確認，不列必達。'],
-      ['想看 TOTTEI，取代港邊行程', '只在取消摩耶山時，把港邊改成日落後的 TOTTEI PARK JEWELGLOW，不疊加另一處港邊。最晚 20:30 離園，步行暫留 35–45 分，目標 21:15 回房。12/31 14:00 後一般遊客不得入園。'],
-      ['下山排隊，刪掉晚間散步', '錯過纜車／巴士先看現場下一班，不硬追 5 分鐘轉乘。取消舊居留地，優先晚餐、買早餐與回飯店；首日先寄行李，當晚才辦入住。']
+      ['入境太慢，趕不上 15:00 直達巴士', [
+        '改搭 JR 三ノ宮 15:13 → 灘 15:15，北口轉 102 系統 15:27 → 15:46。',
+        '接 16:00 纜車與 16:20 空中纜車，16:25 抵山頂。',
+        '若 15:30 仍未離開三宮，直接取消上山改逛市區。'
+      ]],
+      ['強風或纜車停駛，改逛神戶市區', [
+        '15:30 南京町／元町 → 16:30 舊居留地 → 17:15 港邊，之後晚餐。',
+        '想看 TOTTEI PARK JEWELGLOW 可取代港邊，最晚 20:30 離園、21:15 回房。',
+        '風雨過大則略過港邊提早回飯店。'
+      ]],
+      ['下山排隊延遲', [
+        '不硬追 5 分鐘轉乘，直接搭現場下一班。',
+        '取消舊居留地散步，優先吃晚餐、買隔日早餐與回飯店。'
+      ]]
     ]
   },
   {
     short: '京都宇治',
-    title: '清水寺早晨，宇治午後',
-    intro: '05:45–05:50 出門，約 08:25–08:35 到寺前。早餐先在房內吃，保留安靜的早晨。',
-    focus: '06:09 三ノ宮出發 · 16:30 前到 JR 宇治站',
-    detail: '06:09 快速 → 07:31 奈良線 → 07:52 京阪。19:30 神戶牛僅為預留，尚未訂位。',
+    dateLabel: '12 月 30 日（三）',
+    title: '清水寺 · 宇治 · 神戶牛',
+    focus: '06:09 三ノ宮發車 · 16:30 前到 JR 宇治站',
+    detail: '05:45 出門、房內吃早餐；08:30 左右到清水寺，19:30 神戶牛晚餐。',
     main: ['B05', 'B06', 'B07', 'B11', 'B12', 'B13', 'B14'],
     backup: ['B08', 'B09', 'B10'],
     places: ['清水寺 京都', '伊藤久右衛門 宇治本店', 'JR 宇治駅'],
-    notes: '京都轉乘 18 分、東福寺轉乘 18 分，中書島轉乘 9 分；JR 宇治與京阪宇治是不同車站。',
+    notes: '京都轉乘 18 分、東福寺 18 分、中書島 9 分。回程從「JR 宇治站」搭車（非京阪宇治站）。',
+    groups: [
+      {
+        label: '清晨出發與清水寺',
+        items: [
+          ['05:15–05:35', '房內吃早餐、整理隨身物品', '吃前晚買好的餐點，本日不吃飯店早餐。'],
+          ['05:45–08:35', '三ノ宮 → 京都 → 東福寺 → 清水五条', '06:00 前到月台搭 06:09 快速；下車步行上山約 08:25–08:35 到寺前。'],
+          ['08:35–09:35', '清水寺參拜', '預留約 1 小時參拜與拍照。'],
+          ['09:35–11:00', '產寧坂、二年坂、八坂之塔散步', '11:00 準時開始往清水五条站移動。']
+        ]
+      },
+      {
+        label: '宇治抹茶午後',
+        items: [
+          ['11:00–13:00', '清水五条 → 中書島 → 三室戸 → 宇治本店', '11:35 前到清水五条站，搭 11:45 京阪電車。'],
+          ['13:00–15:15', '伊藤久右衛門宇治本店（抹茶午餐）', '到店先抽號碼牌登記候位。'],
+          ['15:15–16:00', '宇治橋散步、買伴手禮（選配）', '時間不夠直接省略，不強塞宇治上神社。']
+        ]
+      },
+      {
+        label: '返回神戶與神戶牛',
+        items: [
+          ['16:00–16:30', '步行至 JR 宇治站候車', '16:30 前抵達站內，準備搭 16:37 列車。'],
+          ['16:30–18:30', 'JR 宇治 → 京都 → 三ノ宮回飯店', '16:37 發車，18:07 抵三ノ宮，先回房放東西。'],
+          ['19:30–20:45', '神戶牛晚餐', '候選：Misono／八坐和（建議行前確認訂位）。']
+        ]
+      }
+    ],
     backups: [
-      ['錯過 06:09，縮短老街', '先看現場下一班；已核對的較晚組合是 07:20→京都 08:14、08:23→東福寺 08:26、08:43→清水五条 08:47，不宣稱它是緊接的下一班。約 09:15–09:25 到寺前，09:25–10:20 參拜，10:20–11:00 老街，仍搭 11:45 往宇治。'],
-      ['宇治候位過久，換外帶', '14:00 還要長等，就換可入座店或外帶。15:15 收尾，先刪宇治上神社與額外購物；16:00 起往 JR 宇治，16:30 前已在站內。'],
-      ['錯過 16:37，重查再聯絡餐廳', '不要用未核實的後班推算晚餐。即時查回神戶列車，縮短休息或聯絡餐廳。19:30 牛肉餐廳候選 Misono／八坐和，需先確認營業及訂位。'],
-      ['首班方案只供參考', '05:02 三ノ宮出發是先前比較用的更早方案，並非本次主案。主案保留您選定的 05:45–05:50 離飯店，不為清晨吃飯店早餐而延後。']
+      ['錯過 06:09 列車', [
+        '改搭較晚班次組合：07:20 三ノ宮 → 08:14 京都 → 08:23 東福寺 → 08:43 清水五条。',
+        '約 09:20 到寺前，縮短老街停留至 11:00，仍搭 11:45 前往宇治。'
+      ]],
+      ['宇治候位太久', [
+        '若 14:00 仍需久候，改選其他可立即入座的店家或外帶。',
+        '15:15 準時收尾，16:00 起往 JR 宇治站移動。'
+      ]],
+      ['錯過 16:37 回程列車', [
+        '立即查詢下一班往京都與三ノ宮列車，縮短飯店休息時間。',
+        '若有訂位，盡早致電餐廳告知調整時間。'
+      ]]
     ]
   },
   {
     short: '勝尾寺大阪',
-    title: '勝尾寺祈願，大阪散步',
-    intro: '早上到勝尾寺，午後逛日本橋與道頓堀，傍晚回神戶休息。跨年參拜依體力決定。',
+    dateLabel: '12 月 31 日（四）',
+    title: '勝尾寺 · 大阪 · 跨年',
     focus: '09:00 巴士上山 · 12:00 巴士下山',
-    detail: '11:15 開始排下山車。17:17 大阪難波直通神戶三宮，17:58 抵達。',
+    detail: '11:15 開始排下山車；17:17 大阪難波直通回三宮，晚上看體力決定跨年。',
     main: ['C01', 'C02', 'C05', 'C07', 'C10', 'C12'],
     backup: ['C03', 'C04', 'C06', 'C08', 'C11', 'C13', 'C14'],
     places: ['勝尾寺', '日本橋 大阪', '法善寺 大阪', '生田神社'],
-    notes: '箕面萱野站 8 號乘車處，30 系統成人單程 ¥800。IC 先加值；信用卡購專用票，不是上車直接感應。',
+    notes: '箕面萱野站 8 號乘車處搭 30 系統（成人單程 ¥800）。IC 卡先加值，信用卡需另購專用票。',
+    groups: [
+      {
+        label: '上午勝尾寺祈願',
+        items: [
+          ['06:30–07:00', '飯店早餐', '補足體力再出發。'],
+          ['07:05–08:40', '三ノ宮 → 大阪／梅田 → 箕面萱野', '搭 07:20 JR、07:59 地鐵，到站往 8 號乘車處。'],
+          ['08:40–09:25', '排隊搭 09:00 巴士上山', '09:22 抵達勝尾寺；備班 09:20→09:42。'],
+          ['09:30–11:15', '勝尾寺參觀', '若 10:00 仍未搭上山巴士，直接改大阪備案。'],
+          ['11:15–12:21', '排隊搭 12:00 巴士下山', '12:21 回箕面萱野；備班 12:30→12:51。']
+        ]
+      },
+      {
+        label: '午後大阪逛街（可順路買 BAUM）',
+        items: [
+          ['12:35–13:45', '箕面萱野 → 地鐵難波站', '搭 12:35 列車，13:09 抵難波。'],
+          ['13:45–14:30', '難波午餐', '先用餐再逛街。'],
+          ['14:30–15:30', '日本橋電電街／オタロード', '跨年日店家可能提早打烊。'],
+          ['15:30–16:15', '法善寺橫丁、道頓堀', '由南往北逛不折返；可順路到心齋橋 PARCO 買 BAUM。'],
+          ['16:15–17:05', '步行至大阪難波站候車', '16:45 前到站，準備搭 17:17 直通車。']
+        ]
+      },
+      {
+        label: '傍晚回神戶與跨年',
+        items: [
+          ['17:17–18:15', '大阪難波快速急行 → 阪神神戶三宮', '直通免換車，17:58 到三宮後回飯店。'],
+          ['18:15–22:30', '晚餐、採買補給、休息', '明天要搭機，跨年參拜量力而為。'],
+          ['22:45–01:00', '生田神社跨年初詣（選配）', '00:00 開門（正面第二鳥居進、西門出），最晚 00:40 離開、01:00 前回房。']
+        ]
+      }
+    ],
     backups: [
-      ['09:00 沒搭上，改 09:20', '09:20→09:42 為上山備班。下山主選 12:00→12:21，備班 12:30→12:51。12:10 的 29 系統不是 30 直行，另列參考，避免上錯車。'],
-      ['改 12:30 下山，壓縮大阪行程', '接 13:07→13:41 到地鐵なんば；14:00–14:40 午餐、14:40–15:30 日本橋，其後沿用主線。12:30 仍沒上車先刪心齋橋與部分動漫購物。'],
-      ['山區停駛，不走山路', '上山前停駛，或 10:00 還沒搭車，改難波八阪神社（現場看開門）、午餐、日本橋、法善寺／道頓堀。沒有安全返程就不上山，不徒步追巴士。'],
-      ['17:01 是提早備案，不是後班', '17:01→尼崎 17:21，轉 17:28→神戶三宮 17:51。主案 17:17 直通車若錯過須重新查，不把提早方案當後班。御堂筋約 17:00 點燈，留拍需另查晚班並縮短休息，尚未列入主案。'],
-      ['跨年與元旦清晨，只選一個', '深夜方案：22:45 離飯店，生田神社 00:00 開門，入口正面第二鳥居、出口西門；00:40 最晚離開周邊，01:00 前回房。即使深夜未參拜成功，元旦也不再跑清晨。沒深夜外出才考慮元旦清晨方案。']
+      ['沒搭上 09:00 上山或 12:00 下山巴士', [
+        '上山備班 09:20→09:42；下山備班 12:30→12:51（勿搭錯 12:10 的 29 系統）。',
+        '若搭 12:30 下山，接 13:07 地鐵到難波，縮減日本橋與逛街時間，仍搭 17:17 回神戶。'
+      ]],
+      ['山區停駛或 10:00 仍未上車', [
+        '取消勝尾寺，改去難波八阪神社 → 難波午餐 → 日本橋 → 道頓堀／心齋橋。',
+        '不徒步走山路追車。'
+      ]],
+      ['提早回神戶或留拍御堂筋點燈', [
+        '想提早回神戶可搭 17:01 經尼崎轉車（17:51 到三宮）。',
+        '若想看 17:00 御堂筋點燈，需現場改查較晚班次並縮短休息。'
+      ]],
+      ['深夜跨年與元旦清晨擇一', [
+        '若跨年夜已外出，元旦早上就好好睡覺，不再跑清晨參拜。'
+      ]]
     ]
   },
   {
     short: '元旦返台',
-    title: '慢慢收心，準時返台',
-    intro: '早餐後退房，搭 Port Liner 到神戶機場。若有退稅購物，先完成海關確認再托運。',
-    focus: '09:00 離飯店 · 11:45 完成托運',
-    detail: '09:20 列車主選，09:30 備班。10:15 到 T2，12:45 前到登機門。',
+    dateLabel: '1 月 1 日（五）',
+    title: '退房 · 神戶機場返台',
+    focus: '09:00 退房 · 10:15 到 T2 · 11:45 完成托運',
+    detail: '有退稅商品請先辦海關查驗再托運；12:45 前抵達登機門。',
     main: ['D01'],
     backup: ['D02'],
     places: ['相鉄フレッサイン 神戸三宮', '神戸空港 第2ターミナル'],
-    notes: '09:30 備班 09:48 到機場鐵路站；另留 15–20 分前往 T2，不把到站當成到櫃檯。',
+    notes: '09:20 主選、09:30 備班（09:48 到機場站）；下車站走至 T2 預留 15–20 分。',
+    groups: [
+      {
+        label: '清晨與退房',
+        items: [
+          ['06:50–07:55', '生田神社清晨初詣（選配）', '僅限前晚未跨年且精神充足；最晚 07:35 離開、07:55 回房。'],
+          ['08:00–08:45', '早餐、整理行李、確認航班', '留意飯店元旦早餐開放時間。'],
+          ['09:00', '退房出發', '最晚 09:15 離開飯店。']
+        ]
+      },
+      {
+        label: '前往神戶機場與退稅托運',
+        items: [
+          ['09:00–10:15', 'Port Liner 三宮 → 神戶空港站 → T2', '搭 09:20 列車（備班 09:30），步行至 T2 約 10:15 抵達。'],
+          ['10:15–10:45', '海關退稅確認', '退稅商品須先供海關查驗再托運；無退稅則直接準備報到。'],
+          ['10:45–11:45', '航空櫃檯報到、托運行李', '目標 11:45 前完成（12:30 托運截止）。']
+        ]
+      },
+      {
+        label: '出境與返台',
+        items: [
+          ['11:45–12:20', '安檢與出境審查', '人多時直接往登機門走，不逗留購物。'],
+          ['12:20–12:45', '前往登機門候機', '目標 12:45 前抵達（以登機證時間為準）。'],
+          ['13:30 日本 → 16:00 台灣', 'JX307 神戶 → 台中', '飛行時間 3 小時 30 分，平安返家。']
+        ]
+      }
+    ],
     backups: [
-      ['元旦清晨參拜，07:35 就撤退', '只適用前晚未深夜外出且精神足：06:50 離飯店、約 07:10 到生田神社、07:35 最晚離開、07:55 回飯店。沒排到也撤退，不拖延早餐與退房。'],
-      ['09:20 錯過，搭 09:30', '09:30→09:48 是已核對備班，保守仍抓 10:15 前到 T2。09:00 退房目標，最晚 09:15 離飯店。Port Liner 中斷就立即問直達巴士或計程車，不等到報到截止。'],
-      ['退稅查驗先做，商品不要先交托運', '10:15–10:45 預留海關確認，所有退稅商品須可供查驗；UKB 設備位置及等候未確認，抵達即問海關。無退稅則整理文件。先完成海關確認，10:45–11:45 依開櫃時間報到與托運。'],
-      ['機場排隊變長，取消購物', '11:45 完成托運、11:45–12:20 安檢出境、12:45 前到門。一般底線托運 12:30／到門 12:50，登機證若要求更早則依其規定。查驗過久先聯絡航空公司，不延後到機場。']
+      ['錯過 09:20 Port Liner', [
+        '改搭 09:30→09:48 備班，步行至 T2 仍可於 10:15 前抵達。',
+        '若 Port Liner 故障中斷，立即改搭直達巴士或計程車，切勿乾等。'
+      ]],
+      ['退稅或安檢排隊時間拉長', [
+        '抵達 T2 立即詢問海關退稅位置，所有退稅品務必先查驗再托運。',
+        '若查驗耗時過長，主動通知航空公司地勤協助，並取消免稅店購物。'
+      ]]
     ]
   }
 ];
@@ -128,7 +271,7 @@ const shoppingItems = [
   {
     id: 'shop-5',
     area: 'shinsaibashi',
-    areaLabel: '大阪心齋橋（12/31 順路）',
+    areaLabel: '大阪心齋橋 · 12/31 順路',
     name: 'BAUM Woodland Winds 10ml／60ml',
     location: '心齋橋 PARCO 內 BAUM',
     howToGo: '御堂筋線心齋橋站直結，12/31 道頓堀順路',
@@ -199,19 +342,19 @@ function syncTabDom() {
 }
 
 function legList(ids) {
-  return `<ul class="leg-list">${ids.map(id => {
+  return `<ul class="card-stack">${ids.map(id => {
     const l = legs[id];
     const mins = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
-    return `<li class="leg" data-leg="${id}">
+    return `<li class="leg-card" data-leg="${id}">
       <div class="leg-top">
         <span class="leg-time">${esc(l.departure)} → ${esc(l.arrival)}</span>
-        <span class="duration">乘車 ${mins(l.arrival) - mins(l.departure)} 分</span>
+        <span class="duration">${mins(l.arrival) - mins(l.departure)} 分</span>
       </div>
       <div class="leg-route">${esc(l.from)} → ${esc(l.to)}</div>
       <p class="leg-line">${esc(l.line)}</p>
       <div class="leg-actions">
         ${outside(map(l.from), '找上車站')}
-        ${outside(queries[l.query].url, '班次查詢')}
+        ${outside(queries[l.query].url, '查班次')}
       </div>
     </li>`;
   }).join('')}</ul>`;
@@ -231,8 +374,7 @@ function render() {
   $('#dates').querySelectorAll('a').forEach(link => {
     link.addEventListener('click', e => {
       e.preventDefault();
-      const idx = Number(link.dataset.dayIndex);
-      selected = idx;
+      selected = Number(link.dataset.dayIndex);
       if (!['schedule', 'transport', 'backup'].includes(mobileView)) {
         mobileView = tab;
       }
@@ -249,11 +391,10 @@ function render() {
 
   $('#day-view').innerHTML = `
     <div class="day-meta">
-      <span>${['12 月 29 日，星期二', '12 月 30 日，星期三', '12 月 31 日，星期四', '1 月 1 日，星期五'][selected]}</span>
-      <span>第 ${selected + 1} 天 / 共 4 天</span>
+      <span>${d.dateLabel}</span>
+      <span>Day ${selected + 1} / 4</span>
     </div>
     <h1 id="day-title">${d.title}</h1>
-    <p class="day-intro">${d.intro}</p>
 
     <div class="priority">
       <h2>${d.focus}</h2>
@@ -267,21 +408,26 @@ function render() {
     </div>
 
     <section id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule" ${tab !== 'schedule' ? 'hidden' : ''} tabindex="${tab === 'schedule' ? 0 : -1}">
-      <div class="surface-sheet">
-        <h2 class="small">今天的路線</h2>
-        <ol class="timeline">
-          ${source.events.map(e => `
-            <li class="event">
-              <div class="event-time">${esc(e.time_label)}</div>
-              <div class="event-body">
-                <h3>${esc(e.activity)}</h3>
-                <p>${esc(e.qualification)}</p>
-              </div>
-            </li>
-          `).join('')}
-        </ol>
+      ${d.groups.map(g => `
+        <div class="period-group">
+          <h2 class="period-label">${esc(g.label)}</h2>
+          <ol class="card-stack">
+            ${g.items.map(([time, act, note]) => `
+              <li class="event-card">
+                <div class="event-time">${esc(time)}</div>
+                <div class="event-body">
+                  <h3>${esc(act)}</h3>
+                  <p>${esc(note)}</p>
+                </div>
+              </li>
+            `).join('')}
+          </ol>
+        </div>
+      `).join('')}
+
+      <div class="sub-card">
         <details>
-          <summary>找景點與車站</summary>
+          <summary>常用景點與車站地圖</summary>
           <div class="detail-body">
             <div class="place-links">
               ${d.places.map(x => outside(map(x), x)).join('')}
@@ -292,42 +438,49 @@ function render() {
     </section>
 
     <section id="panel-transport" role="tabpanel" aria-labelledby="tab-transport" ${tab !== 'transport' ? 'hidden' : ''} tabindex="${tab === 'transport' ? 0 : -1}">
-      <div class="surface-sheet">
-        <h2>照這組班次走</h2>
-        <p class="small">${source.date} · 日本時間。以下為 2026/12/26 查詢所列計畫班次，請在出發前再查運行公告。</p>
-        ${legList(d.main)}
-        <div class="notice"><p>${d.notes}</p></div>
-        <h2 class="transport-heading">已核對的備用組合</h2>
-        <p class="small">備用交通須依「備案」分頁成組採用；不一定是錯過主選後的下一班。</p>
-        ${legList(d.backup)}
-        ${other.length ? `
+      <div class="section-kicker-head">
+        <h2>主選班次</h2>
+        <p>日本時間 · 實際發車以現場公告為準</p>
+      </div>
+      ${legList(d.main)}
+      <div class="notice"><p>${d.notes}</p></div>
+
+      <h2 class="transport-group-title">備用班次</h2>
+      <p class="transport-group-sub">錯過主選時搭配備案使用</p>
+      ${legList(d.backup)}
+
+      ${other.length ? `
+        <div class="sub-card">
           <details>
-            <summary>其他比較班次（非主案） · ${other.length} 段</summary>
+            <summary>其他參考班次（${other.length} 段）</summary>
             <div class="detail-body">
-              <p class="small">保留原計畫比較資料，不自動接入主線。首班、太晚班次及其他系統先看備案限制，再決定是否使用。</p>
               ${legList(other)}
             </div>
           </details>
-        ` : ''}
-      </div>
+        </div>
+      ` : ''}
     </section>
 
     <section id="panel-backup" role="tabpanel" aria-labelledby="tab-backup" ${tab !== 'backup' ? 'hidden' : ''} tabindex="${tab === 'backup' ? 0 : -1}">
-      <div class="surface-sheet">
-        <h2>行程不順，這樣調整</h2>
-        ${d.backups.map(([h, p]) => `
-          <article class="backup-item">
+      <div class="section-kicker-head">
+        <h2>應變備案</h2>
+        <p>天候、排隊或錯過班次時的替代方案</p>
+      </div>
+      <div class="card-stack">
+        ${d.backups.map(([h, points]) => `
+          <article class="backup-card">
             <h2>${h}</h2>
-            <p>${p}</p>
+            <ul class="backup-points">
+              ${points.map(pt => `<li>${pt}</li>`).join('')}
+            </ul>
           </article>
         `).join('')}
-        <div class="notice"><p>山區天候、道路與滿載仍有變數；查詢有班次，不代表當日一定能搭上。</p></div>
       </div>
     </section>
 
     <nav class="day-end" aria-label="前後日期">
       ${selected > 0 ? `<a href="#day-${selected}/${tab}">← 前一天</a>` : '<span></span>'}
-      ${selected < 3 ? `<a href="#day-${selected + 2}/${tab}">下一天：${days[selected + 1].short} →</a>` : '<a href="#shopping">香氛購物清單 ↓</a>'}
+      ${selected < 3 ? `<a href="#day-${selected + 2}/${tab}">下一天：${days[selected + 1].short} →</a>` : '<a href="#shopping">前往購物清單 →</a>'}
     </nav>
   `;
 
@@ -377,13 +530,12 @@ function route(scroll = true) {
 /* Mobile Bottom Navigation */
 document.querySelectorAll('[data-mobile-nav]').forEach(btn => {
   btn.addEventListener('click', () => {
-    const target = btn.dataset.mobileNav;
-    setMobileView(target, true);
+    setMobileView(btn.dataset.mobileNav, true);
     window.scrollTo({ top: 0, behavior: 'instant' });
   });
 });
 
-/* Touch Swipe between days on mobile (schedule / transport / backup) */
+/* Touch Swipe between days on mobile */
 let touchStartX = 0;
 let touchStartY = 0;
 let touchValid = false;
@@ -418,14 +570,13 @@ $('#content').addEventListener('touchend', e => {
   }
 }, { passive: true });
 
-/* Shopping List State & Rendering */
+/* Shopping List */
 let shopSaved = {};
 function loadShopSaved() {
   try {
     shopSaved = JSON.parse(localStorage.getItem('kobe-shopping-v1') || '{}');
   } catch {
     shopSaved = {};
-    $('#shop-storage').textContent = '瀏覽器無法讀取保存資料，本次仍可勾選。';
   }
 }
 
@@ -433,14 +584,14 @@ function saveShopSaved() {
   try {
     localStorage.setItem('kobe-shopping-v1', JSON.stringify(shopSaved));
   } catch {
-    $('#shop-storage').textContent = '無法儲存，重新整理後不保留已購勾選。';
+    /* ignore */
   }
 }
 
 function updateShopProgress() {
   const bought = shoppingItems.filter(item => !!shopSaved[item.id]).length;
   const total = shoppingItems.length;
-  $('#shop-progress').textContent = `已購 ${bought} / ${total} 項`;
+  $('#shop-progress').textContent = `已購 ${bought} / ${total}`;
   const railCount = $('#rail-shop-count');
   if (railCount) railCount.textContent = `${bought}/${total}`;
   const mobileBadge = $('#mobile-shop-badge');
@@ -486,7 +637,7 @@ function renderShopping() {
         </th>
         <td>
           <div>${esc(item.location)}</div>
-          <a class="shop-map-link" href="${esc(map(item.mapQuery))}" target="_blank" rel="noopener noreferrer">查看地圖 ↗</a>
+          <a class="shop-map-link" href="${esc(map(item.mapQuery))}" target="_blank" rel="noopener noreferrer">開啟 Google 地圖 ↗</a>
         </td>
         <td>${esc(item.howToGo)}</td>
         <td class="col-price">${esc(item.price)}</td>
@@ -519,11 +670,10 @@ $('#clear-shop').addEventListener('click', () => {
   } catch {
     /* ignore */
   }
-  $('#shop-storage').textContent = '已清除購物勾選。';
   renderShopping();
 });
 
-/* Guide Section */
+/* Guide Section (Clean, Practical Travel Info Only) */
 function detail(title, body) {
   return `<details><summary>${title}</summary><div class="detail-body">${body}</div></details>`;
 }
@@ -532,32 +682,122 @@ const checks = [
   '護照、機票與飯店確認信（含離線副本）',
   'Visit Japan Web、eSIM 與保險資料',
   '日圓現金、信用卡與已儲值 IC 卡',
-  '最多 2 顆行動電源，隨身攜帶不托運',
+  '行動電源（最多 2 顆，隨身不托運）',
   '厚外套、圍巾、毛帽、手套、防滑鞋',
   '12/29 晚間買好隔日早餐與飲水',
-  '退稅商品與單據備齊，查驗完成再托運',
-  '核對航班、雪況、巴士與纜車運行'
+  '退稅商品與單據備齊，先查驗再托運'
 ];
 
 function renderGuide() {
   const m = data.integrated_supplement;
   $('#guide-content').innerHTML =
-    detail('航班與三晚住宿', `<dl class="facts"><dt>去程</dt><dd>12/29 JX306 · 台中 09:00（台灣）→ 神戶 12:30（日本）；07:00 到台中機場。</dd><dt>回程</dt><dd>1/1 JX307 · 神戶 13:30（日本）→ 台中 16:00（台灣）。神戶預計 T2，當日憑證優先。</dd><dt>飯店</dt><dd>相鐵 FRESA INN 神戶三宮<br>旭通 5-2-3<br>${outside(map('相鉄フレッサイン 神戸三宮'), '飯店地圖')}</dd><dt>早餐</dt><dd>常態 06:30–10:00，最後入店 09:30。12/30 早出不吃飯店早餐；年末變更另確認。</dd><dt>原件摘要</dt><dd>機票 NT$16,991（含 1,400 哩折抵）、住宿 NT$6,364；托運 23kg／手提 7kg，未重讀訂購憑證。15:00 入住／11:00 退房；取消期限原件寫 12/27 日本 12:00，以訂單為準。</dd></dl>`) +
-    detail('預算：NT$34,555–37,886', `<dl class="facts"><dt>已列固定費</dt><dd>機票＋住宿 NT$23,355</dd><dt>交通門票</dt><dd>NT$3,000–3,500</dd><dt>餐飲</dt><dd>NT$5,500–7,000</dd><dt>購物等</dt><dd>eSIM／保險／購物／備用 NT$2,700–4,031</dd></dl><div class="notice"><p>高估情境比 NT$36,000 原上限多 NT$1,886，須縮減支出。4.0 原件加總誤差已修正；參考匯率 ¥1＝NT$0.204，非即時換匯報價。</p></div>`) +
-    detail('11 間美食候選', `<p>營業時間、價格與訂位未確認。宇治兩家選一間，神戶牛兩家選一間；不為候位犧牲回程。</p>${m.foods.map(([area, name, item]) => `<div class="food"><span class="small">${esc(area)}</span><div><h3>${esc(name)}</h3><p>${esc(item)}</p>${outside(map(name + ' ' + area), '查看地點')}</div></div>`).join('')}`) +
-    detail('點燈與選配景點', `<p>舊居留地：公告 2026/10/2–2027/2/28（預定），17:00–22:00。下山順利才短逛。</p><p>TOTTEI：12/26–2/28，日落後至 23:00，免費。只作取消摩耶山時的市區替代；12/31 14:00 後一般遊客不得入園。</p><p>御堂筋：至 12/31，約 17:00–翌日 01:00。17:17 回神戶主案不加拍燈，留下須另查晚班。</p><p>伏見稻荷、平等院、黑門市場已取消；難波八阪神社是山區取消備案，心齋橋與 Harborland 非必達。</p>`) +
-    detail('隨身檢查清單', `<p class="small">勾選只儲存在這個瀏覽器，不會上傳。</p>${checks.map((t, i) => `<label class="check"><input type="checkbox" data-check="${i}"><span>${t}</span></label>`).join('')}<button type="button" class="text-btn" id="clear-checks">清除勾選</button><p id="check-storage" class="small" role="status"></p>`) +
-    detail('四天穿搭與衣物', `<p>防風防水連帽厚外套 1 件；深藍或灰毛衣 1 件、藍長袖襯衫 1 件；發熱內搭 4 件（含跨年備用）；黑褲與卡其／深灰褲各 1，不穿寬版錐形。</p><p>圍巾、毛帽、手套、暖暖包 4–6 個、折疊傘、厚襪 4 雙、防滑防水鞋 1 雙、SHIRO 白茶香水小瓶。液體與電池容量依承運人規定。</p><ul class="outfit-list"><li>12/29：發熱衣＋毛衣＋厚外套＋黑褲，山頂圍巾手套。</li><li>12/30：發熱衣＋襯衫＋厚外套＋卡其褲。</li><li>12/31：發熱衣＋毛衣＋厚外套＋黑褲，備傘與暖暖包。</li><li>1/1：發熱衣＋襯衫＋厚外套＋卡其褲。</li></ul>`) +
-    detail('退稅、證件與攜帶規則', `<p>以下沿用 4.1 的 2026/12/26 查核結果，出發前仍以官方最新規定為準。</p><p>日本退稅：2026/11/1 起先付含稅價，出境海關確認後依店家／平台退款；原則同店同日未稅合計 ¥5,000 以上，購後 90 日內攜出。先備齊全部退稅商品供查驗，再交托運；不保證機場現金退稅。神戶機場設備位置與等候未確認。</p><p>日本一般要求護照涵蓋停留期間，不是一律須 6 個月；另確認航空公司與轉機條件。行動電源最多 2 顆、只放隨身、不托運、不放頭頂行李櫃；機上不使用也不充電。</p><p>台灣一般行李物品免稅額 NT$35,000，超額申報；18 歲以上酒 1.5 公升，20 歲以上捲菸 200 支為免稅額。現鈔超過 NT$100,000、人民幣 20,000 或外幣合計等值 US$10,000 須申報，另有攜帶限額。</p><p>不要帶肉品、新鮮水果；其他植物與蔬菜先查檢疫；電子煙與組件不得攜入。</p>`) +
-    detail('緊急聯絡與日文求助', `${[['日本警察', '110', '110', '緊急事件'], ['消防／救護車', '119', '119', '日本境內'], ['駐大阪辦事處急難', '09087944568', '090-8794-4568', '日本境內；辦公 +81-6-6227-8623'], ['星宇航空', '+886227911199', '+886-2-2791-1199', '台灣 08:00–20:00；日本 09:00–21:00'], ['飯店', '+81785702031', '+81-78-570-2031', '相鐵 FRESA INN 神戶三宮']].map(([n, t, l, note]) => `<div class="contact"><div><h3>${n}</h3><p>${note}</p></div><a href="tel:${t}">${l}</a></div>`).join('')}<p>駐大阪辦事處：大阪市北區中之島 2-3-18，17F／19F；星宇另一支客服 +886-3-383-1199。護照遺失先向警方與辦事處求助，再聯絡航空公司和保險。</p><p>パスポートを紛失しました。（護照遺失）<br>警察署に行きたいです。（想去警察署）<br>この住所までお願いします。（請到這個地址）<br>電車は動いていますか？（電車有運行嗎）<br>助けを呼んでください。（請幫我求援）</p>`) +
-    detail('資料來源與仍待確認', `<p>沿用 4.1 整合版與 21 組指定日查詢。交通不是即時資料；私人訂單、餐廳營業與訂位、勝尾寺年末專用臨時服務細節、雪況／滿載、機場退稅設備位置未驗證。</p><ul class="source-list">${m.official_sources.map(([label, url]) => `<li>${outside(url, label)}</li>`).join('')}${[['摩耶山公告', 'https://koberope.jp/news/maya/post-6339'], ['阪急巴士年末公告', 'https://www.hankyubus.co.jp/news/2026-2027.html'], ['勝尾寺交通', 'https://katsuo-ji-temple.or.jp/access/index.php'], ['生田神社新年', 'https://ikutajinja.or.jp/newyear']].map(([label, url]) => `<li>${outside(url, label)}</li>`).join('')}</ul>`);
+    detail('航班與住宿', `<dl class="facts">
+      <dt>去程 JX306</dt><dd>12/29 台中 09:00（台灣）→ 神戶 12:30（日本），07:00 抵達台中機場。</dd>
+      <dt>回程 JX307</dt><dd>1/1 神戶 13:30（日本）→ 台中 16:00（台灣），神戶機場 T2。</dd>
+      <dt>行李額度</dt><dd>托運 23kg ／ 手提 7kg。</dd>
+      <dt>住宿飯店</dt><dd>相鐵 FRESA INN 神戶三宮（旭通 5-2-3）<br>15:00 入住 ／ 11:00 退房<br>${outside(map('相鉄フレッサイン 神戸三宮'), '開啟飯店地圖')}</dd>
+      <dt>飯店早餐</dt><dd>06:30–10:00（最後入店 09:30）；12/30 早出不吃飯店早餐。</dd>
+    </dl>`) +
+    detail('預算參考', `<dl class="facts">
+      <dt>總計預估</dt><dd>NT$34,555–37,886（參考匯率 ¥1 ≈ NT$0.204）</dd>
+      <dt>機票＋住宿</dt><dd>NT$23,355（機票 NT$16,991 ＋ 住宿 NT$6,364）</dd>
+      <dt>交通門票</dt><dd>NT$3,000–3,500</dd>
+      <dt>餐飲</dt><dd>NT$5,500–7,000</dd>
+      <dt>購物與雜支</dt><dd>NT$2,700–4,031（含 eSIM、保險與備用金）</dd>
+    </dl>`) +
+    detail('11 間美食清單', `${m.foods.map(([area, name, item]) => `
+      <div class="food">
+        <span class="food-area">${esc(area)}</span>
+        <h3>${esc(name)}</h3>
+        <p>${esc(item)}</p>
+        ${outside(map(name + ' ' + area), '查看地圖')}
+      </div>
+    `).join('')}`) +
+    detail('冬季點燈時間', `
+      <div class="detail-section">
+        <h3>神戶舊居留地</h3>
+        <p>17:00–22:00，摩耶山下山順利可順路散步。</p>
+      </div>
+      <div class="detail-section">
+        <h3>TOTTEI PARK JEWELGLOW</h3>
+        <p>日落後至 23:00（免費），取消摩耶山時的市區備案；12/31 14:00 後不對一般遊客開放。</p>
+      </div>
+      <div class="detail-section">
+        <h3>大阪御堂筋點燈</h3>
+        <p>至 12/31，約 17:00–01:00；若留拍需另查較晚回三宮班次。</p>
+      </div>
+    `) +
+    detail('出發前檢查清單', `
+      ${checks.map((t, i) => `<label class="check"><input type="checkbox" data-check="${i}"><span>${t}</span></label>`).join('')}
+      <button type="button" class="text-btn" id="clear-checks">清除勾選</button>
+    `) +
+    detail('四天穿搭與行李', `
+      <div class="detail-section">
+        <h3>衣物準備</h3>
+        <p>防風防水厚外套 1 件、毛衣 1 件、長袖襯衫 1 件、發熱衣 4 件、黑褲與卡其褲各 1 件、厚襪 4 雙、防滑防水鞋 1 雙。</p>
+        <p>配件：圍巾、毛帽、手套、暖暖包 4–6 個、折疊傘、隨身小瓶香水。</p>
+      </div>
+      <div class="detail-section">
+        <h3>每日搭配</h3>
+        <ul class="outfit-list">
+          <li><strong>12/29：</strong>發熱衣＋毛衣＋厚外套＋黑褲（摩耶山備圍巾手套）</li>
+          <li><strong>12/30：</strong>發熱衣＋襯衫＋厚外套＋卡其褲</li>
+          <li><strong>12/31：</strong>發熱衣＋毛衣＋厚外套＋黑褲（備傘與暖暖包）</li>
+          <li><strong>1/1：</strong>發熱衣＋襯衫＋厚外套＋卡其褲</li>
+        </ul>
+      </div>
+    `) +
+    detail('退稅與出入境須知', `
+      <div class="detail-section">
+        <h3>日本退稅</h3>
+        <p>同店同日未稅滿 ¥5,000 可退稅（先付含稅價，出境海關查驗後退款）。退稅商品務必先完成海關查驗再交托運。</p>
+      </div>
+      <div class="detail-section">
+        <h3>行動電源規定</h3>
+        <p>最多 2 顆，限隨身攜帶、不可托運、不可放頭頂行李櫃，機上不使用也不充電。</p>
+      </div>
+      <div class="detail-section">
+        <h3>返台免稅與禁帶物品</h3>
+        <p>一般物品免稅額 NT$35,000；酒 1.5 公升、捲菸 200 支。禁止攜帶肉品、新鮮水果與電子煙。</p>
+      </div>
+    `) +
+    detail('緊急聯絡與日文求助', `
+      ${[
+        ['日本警察', '110', '110', '緊急報案'],
+        ['消防／救護車', '119', '119', '醫療急救'],
+        ['駐大阪辦事處急難', '09087944568', '090-8794-4568', '日本境內急難救助（辦公 +81-6-6227-8623）'],
+        ['星宇航空客服', '+886227911199', '+886-2-2791-1199', '台灣 08:00–20:00 ／ 日本 09:00–21:00'],
+        ['飯店櫃檯', '+81785702031', '+81-78-570-2031', '相鐵 FRESA INN 神戶三宮']
+      ].map(([n, t, l, note]) => `
+        <div class="contact">
+          <div><h3>${n}</h3><p>${note}</p></div>
+          <a href="tel:${t}">${l}</a>
+        </div>
+      `).join('')}
+      <div class="jp-phrases">
+        <div class="jp-phrase"><strong>パスポートを紛失しました。</strong><span>我遺失了護照。</span></div>
+        <div class="jp-phrase"><strong>警察署に行きたいです。</strong><span>我想去警察局。</span></div>
+        <div class="jp-phrase"><strong>この住所までお願いします。</strong><span>請載我到這個地址。</span></div>
+        <div class="jp-phrase"><strong>電車は動いていますか？</strong><span>電車現在有運行嗎？</span></div>
+        <div class="jp-phrase"><strong>助けを呼んでください。</strong><span>請幫我叫人協助。</span></div>
+      </div>
+    `) +
+    detail('官方運行公告連結', `
+      <ul class="source-list">
+        ${[
+          ['摩耶山纜車運行公告', 'https://koberope.jp/news/maya/post-6339'],
+          ['阪急巴士年末時刻公告', 'https://www.hankyubus.co.jp/news/2026-2027.html'],
+          ['勝尾寺交通指南', 'https://katsuo-ji-temple.or.jp/access/index.php'],
+          ['生田神社新年參拜資訊', 'https://ikutajinja.or.jp/newyear']
+        ].map(([label, url]) => `<li>${outside(url, label)}</li>`).join('')}
+      </ul>
+    `);
 
   let saved = {};
   try {
     saved = JSON.parse(localStorage.getItem('kobe-checks-v1') || '{}');
   } catch {
     saved = {};
-    $('#check-storage').textContent = '瀏覽器無法讀取保存資料，本次仍可勾選。';
   }
 
   document.querySelectorAll('[data-check]').forEach(c => {
@@ -567,7 +807,7 @@ function renderGuide() {
       try {
         localStorage.setItem('kobe-checks-v1', JSON.stringify(saved));
       } catch {
-        $('#check-storage').textContent = '無法儲存，重新整理後不保留勾選。';
+        /* ignore */
       }
     });
   });
@@ -580,7 +820,6 @@ function renderGuide() {
     } catch {
       /* ignore */
     }
-    $('#check-storage').textContent = '已清除勾選。';
   });
 }
 
