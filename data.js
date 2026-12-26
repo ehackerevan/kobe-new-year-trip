@@ -661,6 +661,30 @@ window.TRIP_DATA = {
         "status": "指定日期查詢已列"
       },
       {
+        "id": "A15",
+        "query": "Q03",
+        "date": "2026-12-29",
+        "from": "三ノ宮",
+        "to": "灘",
+        "departure": "15:23",
+        "arrival": "15:25",
+        "line": "JR神戶線 普通（每 7–8 分一班，¥140）",
+        "selection": "main",
+        "status": "方案 A（15:00 Check-in 後出發）"
+      },
+      {
+        "id": "A16",
+        "query": "Q03",
+        "date": "2026-12-29",
+        "from": "JR灘駅前",
+        "to": "摩耶ケーブル下",
+        "departure": "15:40",
+        "arrival": "15:51",
+        "line": "みなと觀光巴士51系統・坂バス（¥230，不可嗶交通卡）",
+        "selection": "main",
+        "status": "方案 A（每 20 分一班，年末實際以現場公告為準）"
+      },
+      {
         "id": "B01",
         "query": "Q06",
         "date": "2026-12-30",
