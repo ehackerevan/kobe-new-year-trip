@@ -598,6 +598,8 @@ function render() {
       <p>${d.detail}</p>
     </div>
 
+    <div id="live-weather-slot" aria-live="polite"></div>
+
     <div class="tabs" role="tablist" aria-label="當日資訊">
       ${[['schedule', '行程'], ['transport', '交通班次'], ['backup', '備案']].map(([id, label]) =>
         `<button type="button" role="tab" id="tab-${id}" aria-selected="${tab === id}" tabindex="${tab === id ? 0 : -1}" data-tab="${id}">${label}</button>`
@@ -735,6 +737,8 @@ function render() {
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+
+  renderWeatherSlot();
 }
 
 function switchTab(name) {
@@ -879,7 +883,7 @@ function renderShopping() {
           <a class="shop-map-link" href="${esc(map(item.mapQuery))}" target="_blank" rel="noopener noreferrer">開啟 Google 地圖 ↗</a>
         </td>
         <td>${esc(item.howToGo)}</td>
-        <td class="col-price">${esc(item.price)}</td>
+        <td class="col-price">${esc(item.price)}${formatYenToTwd(item.price)}</td>
       </tr>
     `;
   }).join('');
@@ -900,6 +904,7 @@ function renderShopping() {
   });
 
   updateShopProgress();
+  renderFxBar();
 }
 
 $('#clear-shop').addEventListener('click', () => {
@@ -991,7 +996,7 @@ function renderGuide() {
       <dt>飯店早餐</dt><dd>06:30–10:00（最後入店 09:30）；12/30 早出不吃飯店早餐。</dd>
     </dl>`) +
     detail('預算參考', `<dl class="facts">
-      <dt>總計預估</dt><dd>NT$34,555–37,886（參考匯率 ¥1 ≈ NT$0.204）</dd>
+      <dt>總計預估</dt><dd>NT$34,555–37,886（<span id="guide-fx-rate">參考匯率 ¥1 ≈ NT$0.204</span>）</dd>
       <dt>機票＋住宿</dt><dd>NT$23,355（機票 NT$16,991 ＋ 住宿 NT$6,364）</dd>
       <dt>交通門票</dt><dd>NT$3,000–3,500</dd>
       <dt>餐飲</dt><dd>NT$5,500–7,000</dd>
@@ -1150,8 +1155,269 @@ function renderGuide() {
   });
 }
 
+/* Live Auto-Updating APIs (Free, No API Key, CORS-Enabled) */
+const WEATHER_CACHE_KEY = 'kobe-live-weather-v1';
+const FX_CACHE_KEY = 'kobe-live-fx-v1';
+const CACHE_TTL_MS = 30 * 60 * 1000;
+
+const dayWeatherTargets = [
+  { date: '2026-12-29', key: 'kobe', label: '神戶三宮', jmaCode: '280000', hasMaya: true },
+  { date: '2026-12-30', key: 'kyoto', label: '京都・宇治', jmaCode: '260000', hasMaya: false },
+  { date: '2026-12-31', key: 'osaka', label: '大阪・勝尾寺', jmaCode: '270000', hasMaya: false },
+  { date: '2027-01-01', key: 'kobe', label: '神戶三宮・機場', jmaCode: '280000', hasMaya: false }
+];
+
+let liveWeather = { status: 'idle', fetchedAt: 0, spots: {} };
+let liveFx = { status: 'idle', fetchedAt: 0, rate: 0.204, sourceDate: '' };
+
+function wmoToZh(code) {
+  if (code === 0) return ['☀️', '晴朗'];
+  if (code === 1) return ['🌤️', '大致晴朗'];
+  if (code === 2) return ['⛅', '晴時多雲'];
+  if (code === 3) return ['☁️', '多雲陰天'];
+  if (code === 45 || code === 48) return ['🌫️', '有霧'];
+  if (code >= 51 && code <= 57) return ['🌦️', '毛毛雨'];
+  if (code >= 61 && code <= 67) return ['🌧️', '降雨'];
+  if (code >= 71 && code <= 77) return ['❄️', '降雪'];
+  if (code >= 80 && code <= 82) return ['🌧️', '陣雨'];
+  if (code === 85 || code === 86) return ['🌨️', '陣雪'];
+  if (code >= 95) return ['⛈️', '雷雨'];
+  return ['🌤️', '多雲'];
+}
+
+function fmtClock(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+function formatYenToTwd(priceStr) {
+  const rate = liveFx.rate || 0.204;
+  const src = String(priceStr || '');
+  // Match first range like ¥1,000–3,000 or two slash options ¥5,500／¥14,850 or single ¥4,400
+  const rangeMatch = src.match(/¥([\d,]+)\s*[–\-~～]\s*¥?([\d,]+)/);
+  if (rangeMatch) {
+    const lo = Math.round(Number(rangeMatch[1].replace(/,/g, '')) * rate);
+    const hi = Math.round(Number(rangeMatch[2].replace(/,/g, '')) * rate);
+    return `<span class="price-twd">≈ NT$${lo.toLocaleString()}–${hi.toLocaleString()}</span>`;
+  }
+  const slashMatch = src.match(/¥([\d,]+)\s*／\s*¥([\d,]+)/);
+  if (slashMatch) {
+    const a = Math.round(Number(slashMatch[1].replace(/,/g, '')) * rate);
+    const b = Math.round(Number(slashMatch[2].replace(/,/g, '')) * rate);
+    return `<span class="price-twd">≈ NT$${a.toLocaleString()}／NT$${b.toLocaleString()}</span>`;
+  }
+  const singleMatch = src.match(/¥([\d,]+)/);
+  if (singleMatch && !src.includes('滿 ¥5,000')) {
+    const v = Math.round(Number(singleMatch[1].replace(/,/g, '')) * rate);
+    return `<span class="price-twd">≈ NT$${v.toLocaleString()}</span>`;
+  }
+  return '';
+}
+
+function loadLiveCaches() {
+  try {
+    const w = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || 'null');
+    if (w && w.spots) liveWeather = { ...w, status: 'ready' };
+  } catch { /* ignore */ }
+  try {
+    const f = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || 'null');
+    if (f && typeof f.rate === 'number') liveFx = { ...f, status: 'ready' };
+  } catch { /* ignore */ }
+}
+
+function renderWeatherSlot() {
+  const slot = $('#live-weather-slot');
+  if (!slot) return;
+  const target = dayWeatherTargets[selected];
+  if (!target) return;
+
+  const spotData = liveWeather.spots[target.key];
+  const dayRec = spotData && spotData[target.date];
+  const mayaRec = target.hasMaya && liveWeather.spots.maya && liveWeather.spots.maya[target.date];
+  const jmaUrl = `https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=${target.jmaCode}`;
+
+  if (!dayRec) {
+    const loading = liveWeather.status === 'loading';
+    slot.innerHTML = `
+      <div class="live-weather-card">
+        <div class="live-weather-head">
+          <span class="live-weather-title">
+            <span class="live-dot ${loading ? 'is-loading' : 'is-offline'}"></span>
+            即時天氣與日落 · ${esc(target.label)}（${esc(target.date.slice(5).replace('-', '/'))}）
+          </span>
+          <button type="button" class="live-refresh-btn" id="refresh-live-weather">${loading ? '更新中…' : '重新整理'}</button>
+        </div>
+        <p class="small">${loading ? '正在從 Open-Meteo 取得最新預報…' : '目前為離線狀態或暫無預報資料，請點擊重新整理或查看官方預報。'}</p>
+        <div class="live-weather-foot">
+          <span>資料來源：Open-Meteo（免費公開 API）</span>
+          ${outside(jmaUrl, '日本氣象廳官方預報')}
+        </div>
+      </div>
+    `;
+  } else {
+    const [icon, desc] = wmoToZh(dayRec.code);
+    const windWarn = mayaRec && Number(mayaRec.windMax) >= 12;
+    slot.innerHTML = `
+      <div class="live-weather-card">
+        <div class="live-weather-head">
+          <span class="live-weather-title">
+            <span class="live-dot ${liveWeather.status === 'loading' ? 'is-loading' : ''}"></span>
+            即時預報 · ${esc(target.label)}（${esc(target.date.slice(5).replace('-', '/'))}）
+          </span>
+          <button type="button" class="live-refresh-btn" id="refresh-live-weather">${liveWeather.status === 'loading' ? '更新中…' : '重新整理'}</button>
+        </div>
+        <div class="live-weather-metrics">
+          <span class="weather-chip">${icon} <strong>${esc(desc)}</strong></span>
+          <span class="weather-chip">🌡️ <strong>${esc(dayRec.tMin)}°C – ${esc(dayRec.tMax)}°C</strong></span>
+          <span class="weather-chip">💧 降雨機率 <strong>${esc(dayRec.pop)}%</strong></span>
+          <span class="weather-chip">💨 最大風速 <strong>${esc(dayRec.windMax)} m/s</strong></span>
+          <span class="weather-chip">🌅 ${esc(dayRec.sunrise)} · 🌇 ${esc(dayRec.sunset)}</span>
+        </div>
+        ${mayaRec ? `
+          <div class="maya-summit-row ${windWarn ? 'is-wind-warn' : ''}">
+            <span>⛰️ <strong>摩耶山掬星台（海拔 700m）</strong>：${esc(mayaRec.tMin)}°C – ${esc(mayaRec.tMax)}°C · 最大風速 <strong>${esc(mayaRec.windMax)} m/s</strong></span>
+            <span>${windWarn ? '⚠️ 山頂風勢偏強，上山前請確認纜車運行公告' : '✅ 風速平穩（仍以現場纜車公告為準）'}</span>
+          </div>
+        ` : ''}
+        <div class="live-weather-foot">
+          <span>資料來源：Open-Meteo（免 Key 自動更新）${liveWeather.fetchedAt ? ` · 更新於 ${fmtClock(liveWeather.fetchedAt)}` : ''}</span>
+          ${outside(jmaUrl, '日本氣象廳官方預報')}
+        </div>
+      </div>
+    `;
+  }
+
+  const btn = $('#refresh-live-weather');
+  if (btn) btn.addEventListener('click', () => fetchLiveWeather(true));
+}
+
+function renderFxBar() {
+  const bar = $('#live-fx-bar');
+  const rateText = `¥1 ≈ NT$${liveFx.rate.toFixed(4).replace(/0+$/, '').replace(/\.$/, '')}`;
+  const guideRateEl = $('#guide-fx-rate');
+  if (guideRateEl) {
+    guideRateEl.textContent = liveFx.fetchedAt
+      ? `即時匯率 ${rateText}（自動更新）`
+      : `參考匯率 ${rateText}`;
+  }
+  if (!bar) return;
+
+  const isLive = Boolean(liveFx.fetchedAt);
+  bar.innerHTML = `
+    <span>
+      <span class="live-dot ${liveFx.status === 'loading' ? 'is-loading' : isLive ? '' : 'is-offline'}"></span>
+      <strong>${isLive ? '即時匯率' : '參考匯率'}：${esc(rateText)}</strong>
+      ${isLive ? `（更新於 ${fmtClock(liveFx.fetchedAt)} · 下表已自動換算台幣）` : '（離線預設值 · 連線後自動更新）'}
+    </span>
+    <button type="button" class="live-refresh-btn" id="refresh-live-fx">${liveFx.status === 'loading' ? '更新中…' : '更新匯率'}</button>
+  `;
+
+  const btn = $('#refresh-live-fx');
+  if (btn) btn.addEventListener('click', () => fetchLiveFx(true));
+}
+
+async function fetchLiveWeather(force = false) {
+  if (!force && liveWeather.fetchedAt && (Date.now() - liveWeather.fetchedAt < CACHE_TTL_MS)) {
+    renderWeatherSlot();
+    return;
+  }
+  liveWeather.status = 'loading';
+  renderWeatherSlot();
+
+  const locs = [
+    ['kobe', 34.6937, 135.1955, null],
+    ['maya', 34.7327, 135.2063, 700],
+    ['kyoto', 34.9400, 135.7900, null],
+    ['osaka', 34.6687, 135.5013, null]
+  ];
+
+  const baseParams = 'daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&wind_speed_unit=ms&timezone=Asia%2FTokyo&start_date=2026-12-29&end_date=2027-01-01';
+
+  const results = await Promise.allSettled(locs.map(async ([key, lat, lon, elev]) => {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}${elev ? `&elevation=${elev}` : ''}&${baseParams}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const d = json.daily;
+    const byDate = {};
+    (d.time || []).forEach((dt, idx) => {
+      byDate[dt] = {
+        code: d.weather_code[idx],
+        tMax: Math.round(d.temperature_2m_max[idx]),
+        tMin: Math.round(d.temperature_2m_min[idx]),
+        pop: d.precipitation_probability_max[idx] ?? 0,
+        windMax: Number(d.wind_speed_10m_max[idx]).toFixed(1),
+        sunrise: String(d.sunrise[idx] || '').slice(11, 16),
+        sunset: String(d.sunset[idx] || '').slice(11, 16)
+      };
+    });
+    return [key, byDate];
+  }));
+
+  let updated = false;
+  results.forEach(r => {
+    if (r.status === 'fulfilled') {
+      const [key, byDate] = r.value;
+      liveWeather.spots[key] = byDate;
+      updated = true;
+    }
+  });
+
+  if (updated) {
+    liveWeather.fetchedAt = Date.now();
+    liveWeather.status = 'ready';
+    try {
+      localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({
+        fetchedAt: liveWeather.fetchedAt,
+        spots: liveWeather.spots
+      }));
+    } catch { /* ignore */ }
+  } else {
+    liveWeather.status = Object.keys(liveWeather.spots).length ? 'ready' : 'error';
+  }
+  renderWeatherSlot();
+}
+
+async function fetchLiveFx(force = false) {
+  if (!force && liveFx.fetchedAt && (Date.now() - liveFx.fetchedAt < CACHE_TTL_MS)) {
+    renderFxBar();
+    return;
+  }
+  liveFx.status = 'loading';
+  renderFxBar();
+
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/JPY');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const twd = json && json.rates && Number(json.rates.TWD);
+    if (twd && Number.isFinite(twd)) {
+      liveFx = {
+        status: 'ready',
+        fetchedAt: Date.now(),
+        rate: twd,
+        sourceDate: json.time_last_update_utc || ''
+      };
+      try {
+        localStorage.setItem(FX_CACHE_KEY, JSON.stringify(liveFx));
+      } catch { /* ignore */ }
+      renderShopping();
+      return;
+    }
+  } catch { /* fallback to cached/default rate */ }
+
+  liveFx.status = liveFx.fetchedAt ? 'ready' : 'error';
+  renderFxBar();
+}
+
 window.addEventListener('hashchange', () => route());
 loadShopSaved();
+loadLiveCaches();
 renderShopping();
 renderGuide();
 route(false);
+fetchLiveWeather(false);
+fetchLiveFx(false);
