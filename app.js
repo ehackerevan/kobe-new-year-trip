@@ -17,13 +17,59 @@ let foodFilter = 'all';
 
 const cleanMap = q => map(String(q ?? '').replace(/（[^）]*）/g, '').trim());
 
+function splitToBullets(text) {
+  const s = String(text ?? '').trim();
+  if (!s) return [];
+  const out = [];
+  let buf = '';
+  let depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '（' || ch === '(') depth++;
+    else if ((ch === '）' || ch === ')') && depth > 0) depth--;
+    if (depth === 0 && ch === '【' && buf.trim()) {
+      out.push(buf.trim());
+      buf = ch;
+      continue;
+    }
+    if (depth === 0 && (ch === '。' || ch === '；' || ch === '！')) {
+      const piece = (ch === '！' ? buf + ch : buf).trim();
+      if (piece) out.push(piece);
+      buf = '';
+      continue;
+    }
+    buf += ch;
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out;
+}
+
+function formatBulletHtml(str) {
+  const safe = esc(str);
+  if (/^【[^】]+】/.test(safe)) {
+    return safe.replace(/^【([^】]+)】/, '<strong>【$1】</strong>');
+  }
+  return safe.replace(/^([^：，、。（）()\d]{2,12}：)/, '<strong>$1</strong>');
+}
+
+function renderBullets(input, cls = 'bullet-list') {
+  const items = Array.isArray(input) ? input.filter(Boolean) : splitToBullets(input);
+  if (!items.length) return '';
+  return `<ul class="${cls}">${items.map(it => `<li>${formatBulletHtml(it)}</li>`).join('')}</ul>`;
+}
+
 const days = [
   {
     short: '神戶夜景',
     dateLabel: '12 月 29 日（二）',
     title: '神戶 · 摩耶山夜景',
     focus: '15:00 入住放行李 · 15:15 出發（方案 A／B）· 16:57 日落看夜景',
-    detail: '抵三宮先寄行李吃簡餐（有空可先逛 UNIQLO 或神戶阪急香水；若時間緊改晚餐後逛 UNIQLO），15:00 準時 Check-in 放行李換保暖衣物；15:15–15:20 出發選方案 A（JR 灘轉坂巴士，16:25 到山頂）或方案 B（計程車直達纜車站，16:05 到山頂），17:50 下山接晚餐與雙夜拍。',
+    detail: [
+      '抵三宮先寄行李、吃簡餐（有空可先逛 UNIQLO 或神戶阪急香水；時間緊改晚餐後補逛）。',
+      '15:00 準時 Check-in 放行李、換穿保暖衣物後輕裝上山。',
+      '15:15–15:20 出發二選一：方案 A（JR 灘轉坂巴士，16:25 到山頂）或方案 B（計程車直達纜車站，16:05 到山頂）。',
+      '17:50 下山回三宮吃晚餐，接續舊居留地與 TOTTEI PARK 雙夜拍。'
+    ],
     main: ['A01', 'A15', 'A16', 'A09', 'A10', 'A11', 'A12', 'A13', 'A14'],
     backup: ['A02', 'A07', 'A08', 'A04', 'A05', 'A06'],
     places: ['摩耶山 掬星台', '摩耶ケーブル駅（摩耶纜車站）', 'ユニクロ 神戸三宮店（UNIQLO 神戶三宮店）', 'NOSE SHOP 神戸阪急（神戶阪急）', '神戶 舊居留地 明石町筋', 'TOTTEI PARK 神戸市中央区新港町2-1', '神戶港 Harborland', '相鉄フレッサイン 神戸三宮（相鐵 FRESA INN 神戶三宮）'],
@@ -92,7 +138,12 @@ const days = [
     dateLabel: '12 月 30 日（三）',
     title: '清水寺 · 宇治 · 神戶牛',
     focus: '06:09 三ノ宮（三宮）發車 · 16:30 前到 JR 宇治站',
-    detail: '05:45 出門、房內吃早餐；08:30 左右到清水寺，午後宇治雙抹茶名店＋常溫伴手禮採買，19:30 神戶牛晚餐。',
+    detail: [
+      '05:45 出門、房內吃前晚買好的早餐（本日不吃飯店早餐）',
+      '08:30 左右抵清水寺參拜，順逛產寧坂、二年坂、八坂之塔',
+      '午後宇治順向不折返：雙抹茶名店（伊藤久右衛門 → 辻利兵衛）＋常溫伴手禮',
+      '18:07 返回三宮，19:30 享用神戶牛晚餐'
+    ],
     main: ['B05', 'B06', 'B07', 'B11', 'B12', 'B13', 'B14'],
     backup: ['B08', 'B09', 'B10'],
     places: ['清水寺 京都', '伊藤久右衛門 宇治本店', '辻利兵衛本店 宇治本店（茶寮）', '通圓 宇治本店', '三星園 上林三入本店', '中村藤吉本店 宇治本店', 'JR 宇治駅（JR 宇治站）'],
@@ -162,7 +213,11 @@ const days = [
     dateLabel: '12 月 31 日（四）',
     title: '勝尾寺 · 大阪採買 · 跨年',
     focus: '09:00 上山 · 12:00 下山 · 15:30 梅田採買（香水＋嚕嚕米）· 17:00 御堂筋點燈',
-    detail: '12/31 梅田百貨 18:00 打烊，15:30 預留 90 分鐘逛完 LUCUA 1100（J-Scent）、LUCUA 8F（MOOMIN SHOP OSAKA）與阪急梅田 3 款香水，17:00 拍御堂筋藍調點燈再搭 17:45 JR 新快速直回三宮。',
+    detail: [
+      '上午搭 09:00 巴士上勝尾寺祈願，12:00 下山回大阪（若大雨見「備案」分頁）',
+      '12/31 梅田百貨 18:00 打烊：15:30 預留 90 分逛完 LUCUA 1100（J-Scent）、LUCUA 8F（MOOMIN SHOP OSAKA）與阪急梅田 3 款香水',
+      '17:00 拍御堂筋藍調點燈，再搭 17:45 JR 新快速直回三宮'
+    ],
     main: ['C01', 'C02', 'C05', 'C07', 'C10'],
     backup: ['C03', 'C04', 'C06', 'C08', 'C11', 'C12', 'C13', 'C14'],
     places: ['勝尾寺', '日本橋 大阪', 'BAUM 心斎橋PARCO（心齋橋 PARCO）', '梅田 蔦屋書店 LUCUA 1100', 'MOOMIN SHOP ルクア大阪（嚕嚕米專賣店 大阪／LUCUA 8F）', '阪急うめだ本店（阪急梅田本店）3F Fragrance Selection', '御堂筋 大阪', '生田神社'],
@@ -241,7 +296,11 @@ const days = [
     dateLabel: '1 月 1 日（五）',
     title: '退房 · 神戶機場返台',
     focus: '09:00 退房 · 10:15 到 T2 · 11:45 完成托運',
-    detail: '有退稅商品請先辦海關查驗再托運；12:45 前抵達登機門。',
+    detail: [
+      '09:00 退房搭 Port Liner 往神戶機場 T2（10:15 抵達）',
+      '有退稅商品務必先辦海關查驗再托運（11:45 前完成托運）',
+      '12:45 前抵達登機門，搭 13:30 JX307 返台'
+    ],
     main: ['D01'],
     backup: ['D02'],
     places: ['相鉄フレッサイン 神戸三宮（相鐵 FRESA INN 神戶三宮）', '神戸空港 第2ターミナル（神戶機場第二航廈）'],
@@ -513,8 +572,11 @@ function renderFoodPickItems(ids) {
           ${f.score ? `<span class="tabelog-score" aria-label="Tabelog 評分 ${esc(f.score)}">★ ${esc(f.score)}</span>` : ''}
           ${f.award ? `<span class="award-badge">${esc(f.award)}</span>` : ''}
         </div>
-        <p class="food-pick-desc">${esc(f.signature)} — ${esc(f.soloTip)}</p>
-        <p class="food-pick-meta">${esc(f.budget)} · ${esc(f.hours)}</p>
+        <ul class="bullet-list food-bullets">
+          <li><strong>招牌：</strong>${esc(f.signature)}</li>
+          <li><strong>一人亮點：</strong>${esc(f.soloTip)}</li>
+          <li><strong>預算／營業：</strong>${esc(f.budget)} · ${esc(f.hours)}</li>
+        </ul>
         <div class="food-pick-actions">
           ${outside(map(f.mapQuery), '地圖', `地圖：${f.name}`)}
           ${outside(f.tabelogUrl, 'Tabelog', `Tabelog：${f.name}`)}
@@ -598,7 +660,7 @@ function render() {
 
     <div class="priority">
       <h2>${d.focus}</h2>
-      <p>${d.detail}</p>
+      ${renderBullets(d.detail, 'bullet-list priority-bullets')}
     </div>
 
     <div id="live-weather-slot" aria-live="polite"></div>
@@ -619,8 +681,8 @@ function render() {
                 <div class="event-time">${esc(time)}</div>
                 <div class="event-body">
                   <h3>${esc(act)}</h3>
-                  <p>${esc(note)}</p>
-                  ${busTip ? `<div class="bus-tip"><strong>公車／巴士搭法</strong>${esc(busTip)}</div>` : ''}
+                  ${renderBullets(note, 'bullet-list event-bullets')}
+                  ${busTip ? `<div class="bus-tip"><strong>公車／巴士搭法</strong>${renderBullets(busTip, 'bullet-list tip-bullets')}</div>` : ''}
                   ${renderFoodPick(foodPick, hasFoodBackups)}
                 </div>
               </li>
@@ -677,7 +739,7 @@ function render() {
           </li>
         </ul>
       ` : ''}
-      <div class="notice"><p>${d.notes}</p></div>
+      <div class="notice">${renderBullets(d.notes, 'bullet-list notice-bullets')}</div>
 
       <h2 class="transport-group-title">備用班次</h2>
       <p class="transport-group-sub">錯過主選時搭配備案使用</p>
@@ -705,7 +767,7 @@ function render() {
           <article class="backup-card">
             <h2>${h}</h2>
             <ul class="backup-points">
-              ${points.map(pt => `<li>${pt}</li>`).join('')}
+              ${points.map(pt => `<li>${formatBulletHtml(pt)}</li>`).join('')}
             </ul>
           </article>
         `).join('')}
@@ -1014,8 +1076,12 @@ function renderGuideFoods() {
         ${f.score ? `<span class="tabelog-score" aria-label="Tabelog 評分 ${esc(f.score)}">★ ${esc(f.score)}</span>` : ''}
         ${f.award ? `<span class="award-badge">${esc(f.award)}</span>` : ''}
       </div>
-      <p><strong>招牌：</strong>${esc(f.signature)}<br><strong>一人亮點：</strong>${esc(f.soloTip)}</p>
-      <p class="food-sub-meta">${esc(f.kind)} · 預算 ${esc(f.budget)} · ${esc(f.location)}<br>營業：${esc(f.hours)}</p>
+      <ul class="bullet-list food-bullets">
+        <li><strong>招牌：</strong>${esc(f.signature)}</li>
+        <li><strong>一人亮點：</strong>${esc(f.soloTip)}</li>
+        <li><strong>類別／地點：</strong>${esc(f.kind)} · ${esc(f.location)}</li>
+        <li><strong>預算／營業：</strong>${esc(f.budget)} · ${esc(f.hours)}</li>
+      </ul>
       <div class="food-pick-actions">
         ${outside(map(f.mapQuery), '地圖', `地圖：${f.name}`)}
         ${outside(f.tabelogUrl, 'Tabelog', `Tabelog：${f.name}`)}
@@ -1042,57 +1108,87 @@ function renderGuide() {
       <dt>購物與雜支</dt><dd>NT$2,700–4,031（含 eSIM、保險與備用金）</dd>
     </dl>`) +
     detail(`Tabelog 一人美食與小吃（${soloFoods.length} 間）`, `
-      <p class="food-guide-note">依 4 天動線與星期公休日篩選的獨旅友善餐廳與小吃（吧台座、快速外帶或單人可預約）。12/29–12/31 適逢日本年末年始，出發前建議點 Tabelog 或店方社群確認臨時營業時間。</p>
+      <ul class="bullet-list guide-bullets">
+        <li>依 4 天動線與星期公休日篩選的獨旅友善餐廳與小吃（吧台座、快速外帶或單人可預約）。</li>
+        <li>12/29–12/31 適逢日本年末年始，出發前建議點 Tabelog 或店方社群確認臨時營業時間。</li>
+      </ul>
       <div class="filter-chips food-filters" id="food-filters" role="group" aria-label="篩選美食地區"></div>
       <div id="guide-food-list" class="guide-food-list"></div>
     `) +
     detail('公車與巴士搭乘方式總整理', `
       <div class="detail-section">
         <h3>什麼是「交通 IC 卡」？</h3>
-        <p>就是日本全國互通的 <strong>Suica（西瓜卡）、ICOCA、PASMO</strong>（包含<strong>實體卡</strong>，或 <strong>iPhone Apple Pay 錢包裡的 Suica／ICOCA</strong>；非日本版 Android 無法在 Google Pay 加 Suica，請用實體卡）。關西所有 JR、地鐵、私鐵與大多數巴士都通用。</p>
+        <ul class="bullet-list guide-bullets">
+          <li>日本全國互通的 <strong>Suica（西瓜卡）、ICOCA、PASMO</strong>（支援實體卡，或 iPhone Apple Pay 錢包）。</li>
+          <li>非日本版 Android 無法在 Google Pay 加 Suica，請備實體卡。</li>
+          <li>關西所有 JR、地鐵、私鐵與大多數公車皆通用。</li>
+        </ul>
       </div>
       <div class="detail-section">
         <h3>神戶市營巴士 18／102 系統（上摩耶山・¥230）</h3>
-        <p><strong>後門上車（免刷卡、無整理券）→ 快到站按下車鈴 → 前門下車嗶 Suica／ICOCA 或投幣 ¥230。</strong></p>
+        <ul class="bullet-list guide-bullets">
+          <li><strong>上車：</strong>後門上車（免刷卡、無整理券）。</li>
+          <li><strong>下車：</strong>快到站按下車鈴 → 前門下車嗶 Suica／ICOCA 或投幣 ¥230。</li>
+        </ul>
       </div>
       <div class="detail-section">
-        <h3>坂巴士 みなと観光バス（港灣觀光巴士・下摩耶山往 JR 灘・¥230）</h3>
-        <p><strong>不可使用 Suica／ICOCA！</strong>採<strong>前門上車先付費</strong>，像在台灣超商結帳一樣用 <strong>Apple Pay／Google Pay（綁信用卡）</strong>或<strong>實體感應信用卡</strong>（Visa／Master／JCB／AMEX 有感應符號）嗶司機旁機台；或直接投<strong>現金 ¥230 零錢</strong>，到站直接下車。</p>
+        <h3>坂巴士 みなと観光バス（港灣觀光巴士・往返摩耶山與 JR 灘・¥230）</h3>
+        <ul class="bullet-list guide-bullets">
+          <li><strong>不可使用 Suica／ICOCA！</strong>採前門上車先付費。</li>
+          <li><strong>感應付款：</strong>可用 Apple Pay／Google Pay（綁信用卡）或實體感應信用卡（Visa／Master／JCB／AMEX）嗶司機旁機台。</li>
+          <li><strong>現金付款：</strong>直接投 ¥230 零錢，到站直接下車。</li>
+        </ul>
       </div>
       <div class="detail-section">
         <h3>神戶 Port Loop（TOTTEI アリーナ前／體育館前 → 三宮駅前／三宮站前・¥230）</h3>
-        <p><strong>後門上車免刷 → 前門下車嗶 Suica／ICOCA 或投幣 ¥230</strong>（車程約 10 分；晚間班次少，末班參考約 21:07）。</p>
+        <ul class="bullet-list guide-bullets">
+          <li><strong>搭法：</strong>後門上車免刷 → 前門下車嗶 Suica／ICOCA 或投幣 ¥230。</li>
+          <li><strong>班次：</strong>車程約 10 分；晚間班次少，末班參考約 21:07。</li>
+        </ul>
       </div>
       <div class="detail-section">
         <h3>阪急巴士 30 系統（箕面萱野 ⇄ 勝尾寺・單程 ¥800）</h3>
-        <p><strong>全面無現金，車上不收現金也不得儲值。</strong>優先嗶已存夠餘額的 <strong>Suica／ICOCA</strong>（來回至少 ¥1,600，依現場引導嗶卡）；用信用卡須先在 8 號乘車處向工作人員刷卡買專用乘車券再上車。</p>
+        <ul class="bullet-list guide-bullets">
+          <li><strong>全面無現金：</strong>車上不收現金，也無法儲值。</li>
+          <li><strong>IC 卡：</strong>優先嗶已存足餘額的 Suica／ICOCA（來回至少 ¥1,600）。</li>
+          <li><strong>信用卡：</strong>須先在 8 號乘車處向工作人員刷卡購買專用乘車券再上車。</li>
+        </ul>
       </div>
       <div class="detail-section">
         <h3>神戶機場免費聯絡巴士（T2 ⇄ T1／神戶空港站）</h3>
-        <p><strong>免費搭乘</strong>，車程約 2–3 分，直接上車免刷卡；也可步行約 5–6 分。</p>
+        <ul class="bullet-list guide-bullets">
+          <li><strong>免費搭乘：</strong>直接上車免刷卡，車程約 2–3 分。</li>
+          <li><strong>步行替代：</strong>亦可走連通道步行約 5–6 分。</li>
+        </ul>
       </div>
     `) +
     detail('三個都市拍照景點', `
       <div class="detail-section">
         <h3>神戶｜TOTTEI PARK イルミナイト（夜間點燈）- JEWEL GLOW -（最推薦）</h3>
-        <p><strong>地點：</strong>神戸市中央区新港町2-1（免費入場）<br>
-        <strong>期間：</strong>2026/12/26–2027/02/28（日沒～23:00）<br>
-        <strong>亮點：</strong>可走上去的「緑の丘（綠之丘）」階梯燈海與神戶港夜景。<br>
-        <strong>注意：</strong>12/31 14:00 後因露營活動禁止非參加者入場，建議排在 Day 1（12/29）晚上順路去；元旦清晨 05:00 後重新開放。</p>
+        <ul class="bullet-list guide-bullets">
+          <li><strong>地點：</strong>神戸市中央区新港町2-1（免費入場）</li>
+          <li><strong>期間：</strong>2026/12/26–2027/02/28（日沒～23:00）</li>
+          <li><strong>亮點：</strong>可走上去的「緑の丘（綠之丘）」階梯燈海與神戶港夜景</li>
+          <li><strong>注意：</strong>12/31 14:00 後因露營活動禁止非參加者入場，建議排 Day 1（12/29）晚上；元旦 05:00 後重開</li>
+        </ul>
         ${outside(map('TOTTEI PARK 神戸市中央区新港町2-1'), '開啟 Google 地圖', '開啟 Google 地圖：TOTTEI PARK')}
       </div>
       <div class="detail-section">
         <h3>神戶｜舊居留地イルミネーション（點燈・明石町筋）</h3>
-        <p><strong>地點：</strong>明石町筋（JR 元町站或地下鐵舊居留地・大丸前站出來即是）<br>
-        <strong>期間：</strong>2026/10/02–2027/02/28（17:00–22:00）<br>
-        <strong>亮點：</strong>就在原本規劃的散步路線上，歐風建築配樹燈很好拍。</p>
+        <ul class="bullet-list guide-bullets">
+          <li><strong>地點：</strong>明石町筋（JR 元町站或地下鐵舊居留地・大丸前站出來即是）</li>
+          <li><strong>期間：</strong>2026/10/02–2027/02/28（17:00–22:00）</li>
+          <li><strong>亮點：</strong>就在 Day 1 散步路線上，歐風建築配樹燈很好拍</li>
+        </ul>
         ${outside(map('神戶 舊居留地 明石町筋'), '開啟 Google 地圖', '開啟 Google 地圖：神戶舊居留地')}
       </div>
       <div class="detail-section">
         <h3>大阪｜御堂筋イルミネーション（點燈）2026</h3>
-        <p><strong>地點：</strong>梅田一路延伸到難波西口<br>
-        <strong>期間：</strong>2026/11/03–12/31（17:00 左右～25:00）<br>
-        <strong>亮點：</strong>Day 3（12/31）17:00 梅田採買結束、從 JR 大阪站搭車回神戶前，剛好趕上最後一晚剛點燈。</p>
+        <ul class="bullet-list guide-bullets">
+          <li><strong>地點：</strong>梅田一路延伸到難波西口</li>
+          <li><strong>期間：</strong>2026/11/03–12/31（17:00 左右～25:00）</li>
+          <li><strong>亮點：</strong>Day 3（12/31）17:00 梅田採買結束、從 JR 大阪站回神戶前，剛好趕上最後一晚剛點燈</li>
+        </ul>
         ${outside(map('御堂筋 梅田 大阪'), '開啟 Google 地圖', '開啟 Google 地圖：御堂筋')}
       </div>
     `) +
@@ -1127,15 +1223,24 @@ function renderGuide() {
     detail('退稅與出入境須知', `
       <div class="detail-section">
         <h3>日本退稅</h3>
-        <p>同店同日未稅滿 ¥5,000 可退稅（先付含稅價，出境海關查驗後退款）。退稅商品務必先完成海關查驗再交托運。</p>
+        <ul class="bullet-list guide-bullets">
+          <li>同店同日未稅滿 ¥5,000 可退稅（先付含稅價，出境海關查驗後退款）。</li>
+          <li>退稅商品務必先完成海關查驗，再交給航空公司托運。</li>
+        </ul>
       </div>
       <div class="detail-section">
-        <h3>行動電源規定</h3>
-        <p>最多 2 顆，限隨身攜帶、不可托運、不可放頭頂行李櫃，機上不使用也不充電。</p>
+        <h3>行動電源規定（星宇航空）</h3>
+        <ul class="bullet-list guide-bullets">
+          <li>每人最多 2 顆，限隨身攜帶、不可托運。</li>
+          <li>機上不可放置頭頂行李櫃，且全程禁止使用與充電。</li>
+        </ul>
       </div>
       <div class="detail-section">
         <h3>返台免稅與禁帶物品</h3>
-        <p>一般物品免稅額 NT$35,000；酒 1.5 公升、捲菸 200 支。禁止攜帶肉品（含含肉調理包）、新鮮水果與電子煙。</p>
+        <ul class="bullet-list guide-bullets">
+          <li>一般物品免稅額 NT$35,000；酒 1.5 公升、捲菸 200 支。</li>
+          <li>嚴禁攜帶肉品（含含肉調理包）、新鮮水果與電子煙。</li>
+        </ul>
       </div>
     `) +
     detail('緊急聯絡與日文求助', `

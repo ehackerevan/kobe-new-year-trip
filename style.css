@@ -1991,6 +1991,85 @@ footer p {
   font-weight: 500;
 }
 
+/* Unified Scannable Bullet Lists */
+.bullet-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: var(--text-small);
+  line-height: 1.65;
+  color: var(--md-on-surface-variant);
+}
+
+.bullet-list li {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.bullet-list li:first-child {
+  margin-top: 0;
+}
+
+.bullet-list li:last-child {
+  margin-bottom: 0;
+}
+
+.bullet-list strong {
+  color: var(--md-on-surface);
+  font-weight: 700;
+}
+
+.priority-bullets {
+  margin-top: 6px;
+  color: var(--md-on-primary-container);
+}
+
+.priority-bullets strong {
+  color: var(--md-on-primary-container);
+}
+
+.event-bullets {
+  margin-top: 6px;
+}
+
+.tip-bullets {
+  margin-top: 4px;
+  color: var(--md-on-surface);
+}
+
+.tip-bullets strong {
+  display: inline;
+  color: var(--md-on-surface);
+  margin: 0;
+}
+
+.notice-bullets {
+  margin-top: 0;
+  color: var(--md-on-warning-container);
+}
+
+.notice-bullets strong {
+  color: var(--md-on-warning-container);
+}
+
+.food-bullets {
+  margin-top: 4px;
+  color: var(--md-on-surface);
+  line-height: 1.55;
+}
+
+.food-bullets li {
+  margin: 2px 0;
+}
+
+.guide-bullets {
+  margin: 4px 0 8px;
+  color: var(--md-on-surface);
+}
+
+.detail-section .guide-bullets:last-child {
+  margin-bottom: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
