@@ -204,9 +204,10 @@ const days = [
         '上山備班 09:20→09:42；下山備班 12:30→12:51（勿搭錯 12:10 的 29 系統）。',
         '若搭 12:30 下山，接 13:07 地鐵到難波，縮減日本橋時間，仍於 16:00 前抵梅田採買（百貨 18:00 打烊）。'
       ]],
-      ['山區停駛或 10:00 仍未上車', [
-        '取消勝尾寺，改去難波八阪神社 → 難波午餐 → 日本橋 → 道頓堀／心齋橋 → 16:00 梅田採買與拍點燈。',
-        '不徒步走山路追車。'
+      ['下雨太大、山區停駛或 10:00 仍未上車（勝尾寺雨備替代）', [
+        '【首選全室內雨備｜大阪海遊館（12/31 08:30–20:30 照常營業）】飯店吃早餐後 08:15 從三宮搭阪神／JR 經弁天町轉地鐵中央線至「大阪港站」（約 50 分），09:15–11:30 逛海遊館（建議先在官網買 15 分鐘指定入場電子票）→ 12:00 搭地鐵回難波吃午餐，無縫銜接下午日本橋、心齋橋與 15:30 梅田採買。',
+        '【神社參拜雨備】若仍想補參拜儀式感，可於難波午餐前順走 6 分鐘快拍「難波八阪神社（獅子殿，12/31 06:00 起開門）」或逛有頂遮雨的黑門市場／心齋橋筋商店街。',
+        '避雷：大阪城天守閣、大阪歷史博物館、大阪生活今昔館 12/31 皆休館；切勿徒步走勝尾寺山路追車。'
       ]],
       ['不想去梅田，想從難波直接回神戶', [
         '可在難波西口拍完 17:00 御堂筋點燈，改搭 17:35–18:00 的阪神快速急行直通神戶三宮；若不拍點燈則可搭 17:17 阪神直通車（17:58 到三宮）。'
@@ -922,14 +923,50 @@ function detail(title, body) {
   return `<details><summary>${title}</summary><div class="detail-body">${body}</div></details>`;
 }
 
-const checks = [
-  '護照、機票與飯店確認信（含離線副本）',
-  'Visit Japan Web、eSIM 與保險資料',
-  '日圓現金、信用卡與已儲值 IC 卡',
-  '行動電源（最多 2 顆，隨身不托運）',
-  '厚外套、圍巾、毛帽、手套、防滑鞋',
-  '12/29 晚間買好隔日早餐與飲水',
-  '退稅商品與單據備齊，先查驗再托運'
+const packingGroups = [
+  {
+    title: '一、隨身登機包（必帶・不可托運）',
+    items: [
+      ['p-passport', '護照正本（UNIQLO、香水、伴手禮免稅必備）'],
+      ['p-booking', '機票與飯店確認信（手機離線截圖＋紙本備份）'],
+      ['p-vjw', 'Visit Japan Web QR Code 截圖、旅平險／不便險保單'],
+      ['p-esim', 'eSIM（出發前先安裝好，落地切換即可）'],
+      ['p-cash', '日圓現金（坂巴士 ¥230 與老店僅收現金，多備 ¥1,000 鈔票與零錢）'],
+      ['p-cards', '實體感應信用卡 2 張（坂巴士感應、勝尾寺巴士買券、百貨退稅）'],
+      ['p-ic', '交通 IC 卡 Suica／ICOCA（先儲值至少 ¥2,000–3,000；勝尾寺巴士車上不能儲值）'],
+      ['p-powerbank', '行動電源最多 2 顆（星宇規定：限隨身、不可托運、不可放頭頂櫃、機上禁用與禁充）'],
+      ['p-charger', '手機充電線與快充頭（日本 100V 兩孔扁插與台灣通用）'],
+      ['p-lipbalm', '護唇膏、隨身護手霜、口罩（日本冬天與室內暖氣極乾）']
+    ]
+  },
+  {
+    title: '二、衣物與保暖雨具（摩耶山 -1°C ＋ 12/31 降雨 99%）',
+    items: [
+      ['p-coat', '防風防水厚外套 × 1'],
+      ['p-heattech', '發熱衣 × 4（若 Day 1 在 UNIQLO 現買可少帶 1–2 件；當場穿的切勿辦免稅）'],
+      ['p-tops', '毛衣／大學 T × 1–2、長袖襯衫 × 1'],
+      ['p-pants', '長褲 × 2（黑褲、卡其褲各 1）'],
+      ['p-socks', '內衣褲 × 4 套、厚襪 × 5 雙（多備 1 雙防 12/31 下雨濕腳）'],
+      ['p-warmacc', '保暖配件：圍巾、毛帽、觸控手套、暖暖包 4–6 個'],
+      ['p-shoes', '防滑防水鞋 × 1 雙（12/31 下雨＋摩耶山殘雪路面）'],
+      ['p-umbrella', '抗風折疊傘 × 1 把（12/31 下雨＋1/1 強風）']
+    ]
+  },
+  {
+    title: '三、個人用品與常備藥',
+    items: [
+      ['p-toiletries', '洗面乳、高保濕乳液、個人習慣用牙刷／梳子／隱形眼鏡備品'],
+      ['p-meds', '常備藥（感冒藥、止痛藥、腸胃藥、OK 繃、防磨腳貼／休足時間）']
+    ]
+  },
+  {
+    title: '四、採買與回程托運道具',
+    items: [
+      ['p-luggage', '行李箱預留 40–50% 空間（星宇托運 23kg）'],
+      ['p-bubble', '氣泡紙／防撞袋或厚衣襪（包 6–8 瓶玻璃香水放托運行李防摔）'],
+      ['p-ecobag', '折疊環保購物袋 × 1–2 個、透明夾鏈袋（統一收免稅收據供 1/1 海關查驗）']
+    ]
+  }
 ];
 
 function renderGuideFoods() {
@@ -1057,23 +1094,31 @@ function renderGuide() {
         ${outside(map('御堂筋 梅田 大阪'), '開啟 Google 地圖', '開啟 Google 地圖：御堂筋')}
       </div>
     `) +
-    detail('出發前檢查清單', `
-      ${checks.map((t, i) => `<label class="check"><input type="checkbox" data-check="${i}"><span>${t}</span></label>`).join('')}
+    detail('出發前與行李準備清單（可勾選）', `
+      <p class="small" id="packing-progress" aria-live="polite">已備 0 / ${packingGroups.reduce((n, g) => n + g.items.length, 0)}</p>
+      ${packingGroups.map(g => `
+        <div class="detail-section">
+          <h3>${esc(g.title)}</h3>
+          ${g.items.map(([id, text]) => `<label class="check"><input type="checkbox" data-check="${id}"><span>${esc(text)}</span></label>`).join('')}
+        </div>
+      `).join('')}
+      <div class="info-banner">
+        <p><strong>⚠️ 打包＆返台海關提醒</strong></p>
+        <ul class="clean-list">
+          <li><strong>免稅品先查驗再托運：</strong>1/1 抵神戶機場 T2 先完成海關查驗，再將裝有香水／免稅品的行李箱交給櫃檯托運。</li>
+          <li><strong>肉品檢疫紅線：</strong>豬肉包務必在日本吃完；<strong>伊藤久右衛門「宇治抹茶咖哩」若成分含肉類萃取物不可帶回台灣</strong>，購買前請先確認包裝標示。</li>
+        </ul>
+      </div>
       <button type="button" class="text-btn" id="clear-checks">清除勾選</button>
     `) +
-    detail('四天穿搭與行李', `
-      <div class="detail-section">
-        <h3>衣物準備</h3>
-        <p>防風防水厚外套 1 件、毛衣 1 件、長袖襯衫 1 件、發熱衣 4 件、黑褲與卡其褲各 1 件、厚襪 4 雙、防滑防水鞋 1 雙。</p>
-        <p>配件：圍巾、毛帽、手套、暖暖包 4–6 個、折疊傘、隨身小瓶香水。</p>
-      </div>
+    detail('四天每日穿搭參考', `
       <div class="detail-section">
         <h3>每日搭配</h3>
         <ul class="outfit-list">
-          <li><strong>12/29：</strong>發熱衣＋毛衣＋厚外套＋黑褲（摩耶山備圍巾手套）</li>
-          <li><strong>12/30：</strong>發熱衣＋襯衫＋厚外套＋卡其褲</li>
-          <li><strong>12/31：</strong>發熱衣＋毛衣＋厚外套＋黑褲（備傘與暖暖包）</li>
-          <li><strong>1/1：</strong>發熱衣＋襯衫＋厚外套＋卡其褲</li>
+          <li><strong>12/29：</strong>發熱衣＋毛衣＋防風防水厚外套＋黑褲（摩耶山備圍巾手套）</li>
+          <li><strong>12/30：</strong>發熱衣＋襯衫＋防風防水厚外套＋卡其褲</li>
+          <li><strong>12/31：</strong>發熱衣＋毛衣＋防風防水厚外套＋黑褲（降雨 99%，備抗風傘、防滑防水鞋與暖暖包）</li>
+          <li><strong>1/1：</strong>發熱衣＋襯衫＋防風防水厚外套＋卡其褲（強風注意）</li>
         </ul>
       </div>
     `) +
@@ -1088,7 +1133,7 @@ function renderGuide() {
       </div>
       <div class="detail-section">
         <h3>返台免稅與禁帶物品</h3>
-        <p>一般物品免稅額 NT$35,000；酒 1.5 公升、捲菸 200 支。禁止攜帶肉品、新鮮水果與電子煙。</p>
+        <p>一般物品免稅額 NT$35,000；酒 1.5 公升、捲菸 200 支。禁止攜帶肉品（含含肉調理包）、新鮮水果與電子煙。</p>
       </div>
     `) +
     detail('緊急聯絡與日文求助', `
@@ -1118,6 +1163,7 @@ function renderGuide() {
           ['摩耶山纜車運行公告', 'https://koberope.jp/news/maya/post-6339'],
           ['阪急巴士年末時刻公告', 'https://www.hankyubus.co.jp/news/2026-2027.html'],
           ['勝尾寺交通指南', 'https://katsuo-ji-temple.or.jp/access/index.php'],
+          ['大阪海遊館官網與購票（雨備）', 'https://www.kaiyukan.com/info/hours/'],
           ['生田神社新年參拜資訊', 'https://ikutajinja.or.jp/newyear']
         ].map(([label, url]) => `<li>${outside(url, label)}</li>`).join('')}
       </ul>
@@ -1125,30 +1171,41 @@ function renderGuide() {
 
   renderGuideFoods();
 
+  const totalChecks = packingGroups.reduce((n, g) => n + g.items.length, 0);
   let saved = {};
   try {
-    saved = JSON.parse(localStorage.getItem('kobe-checks-v1') || '{}');
+    saved = JSON.parse(localStorage.getItem('kobe-packing-v2') || '{}');
   } catch {
     saved = {};
+  }
+
+  function updatePackingProgress() {
+    const el = $('#packing-progress');
+    if (!el) return;
+    const done = packingGroups.reduce((n, g) => n + g.items.filter(([id]) => !!saved[id]).length, 0);
+    el.textContent = `已備 ${done} / ${totalChecks}`;
   }
 
   document.querySelectorAll('[data-check]').forEach(c => {
     c.checked = !!saved[c.dataset.check];
     c.addEventListener('change', () => {
       saved[c.dataset.check] = c.checked;
+      updatePackingProgress();
       try {
-        localStorage.setItem('kobe-checks-v1', JSON.stringify(saved));
+        localStorage.setItem('kobe-packing-v2', JSON.stringify(saved));
       } catch {
         /* ignore */
       }
     });
   });
+  updatePackingProgress();
 
   $('#clear-checks').addEventListener('click', () => {
     saved = {};
     document.querySelectorAll('[data-check]').forEach(c => (c.checked = false));
+    updatePackingProgress();
     try {
-      localStorage.removeItem('kobe-checks-v1');
+      localStorage.removeItem('kobe-packing-v2');
     } catch {
       /* ignore */
     }
