@@ -3,6 +3,7 @@ const data = window.TRIP_DATA;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const map = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const imgSearch = q => 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q);
 const outside = (url, label, ariaLabel) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"${ariaLabel ? ` aria-label="${esc(ariaLabel)}"` : ''}>${esc(label)} ↗</a>`;
 const queries = Object.fromEntries(data.transport_timetable.queries.map(q => [q.id, q]));
 const legs = Object.fromEntries(data.transport_timetable.legs.map(l => [l.id, l]));
@@ -97,9 +98,19 @@ const days = [
         label: '晚餐與神戶雙夜拍景點',
         items: [
           ['18:55–19:45', '三宮晚餐（兼補逛 UNIQLO／買隔日早餐）', '飯後先在超商或五十鈴麵包店（Isuzu Bakery）買明天清晨早餐與飲水；若下午尚未逛完 UNIQLO 神戶三宮店（開到 21:00，位於往舊居留地順路上）或神戶阪急 NOSE SHOP（開到 20:00），可趁晚間補買（記得帶護照正本辦免稅）。', '', { title: 'Tabelog 一人晚餐前 2 名（12/29 週二營業）', ids: ['kobe-ippei', 'kobe-marutaka'] }],
-          ['19:45–20:15', '舊居留地イルミネーション（點燈・明石町筋）', '三宮步行約 8 分抵達；17:00–22:00 歐風建築配樹燈，20:00 後人少好拍。', '', { title: '順路一人熱食點心', ids: ['kobe-ikkanro'] }],
+          ['19:45–20:15', '舊居留地イルミネーション（點燈・明石町筋）', '三宮步行約 8 分抵達；17:00–22:00 歐風建築配樹燈，20:00 後人少好拍。', '', { title: '順路一人熱食點心', ids: ['kobe-ikkanro'] }, {
+            title: '動漫聖地對照（Fate 系列）',
+            spots: [
+              { work: 'Fate/stay night [UBW]・Fate/Zero', spot: '舊居留地・明石町筋（冬木市新都歐風街景氛圍）', scene: '冬木市原型為神戶；若 12/31 走北野異人館雨備，風見雞館與魚鱗之家分別為遠坂邸、間桐邸原型。', imgQuery: 'Fate 聖地巡礼 神戸 旧居留地 北野異人館 比較', mapQuery: '神戶 舊居留地 明石町筋' }
+            ]
+          }],
           ['20:15–20:30', '步行前往 TOTTEI PARK', '從舊居留地一路往海邊新港町 2-1 走，預留 12–15 分鐘移動。'],
-          ['20:30–21:00', 'TOTTEI PARK イルミナイト（夜間點燈）- JEWEL GLOW -（最推薦）', '免費入場（日沒～23:00），主打「緑の丘（綠之丘）」階梯燈海與神戶港夜景；12/31 14:00 後管制，今晚拍最順。'],
+          ['20:30–21:00', 'TOTTEI PARK イルミナイト（夜間點燈）- JEWEL GLOW -（最推薦）', '免費入場（日沒～23:00），主打「緑の丘（綠之丘）」階梯燈海與神戶港夜景；12/31 14:00 後管制，今晚拍最順。', '', null, {
+            title: '動漫聖地對照（Fate 系列）',
+            spots: [
+              { work: 'Fate/stay night・Fate/Zero', spot: '神戶大橋（冬木大橋原型）', scene: '港邊即可遠眺紅色雙層拱橋，搭 Port Liner 進三宮時也會直接從橋上經過。', imgQuery: 'Fate 神戸大橋 冬木大橋 アニメ 比較', mapQuery: '神戸大橋' }
+            ]
+          }],
           ['21:00–21:25', '返回飯店直接休息', '已於 15:00 完成入住，回房直接洗漱休息確保 21:30 前就緒（若下山延誤至 19:30，舊居留地與 TOTTEI 二選一，優先 TOTTEI）。', '回飯店交通：步行約 20–23 分；累了建議搭計程車約 5 分，或於「アリーナ前（體育館前）」搭 Port Loop 巴士往「三宮駅前（三宮站前）」（約 10 分、¥230，後門上、前門下車嗶 Suica／ICOCA；晚間末班參考約 21:07）。']
         ]
       }
@@ -154,8 +165,18 @@ const days = [
         items: [
           ['05:15–05:35', '房內吃早餐、整理隨身物品', '吃前晚買好的餐點，本日不吃飯店早餐。'],
           ['05:45–08:35', '三ノ宮（三宮）→ 京都 → 東福寺 → 清水五条', '06:00 前到月台搭 06:09 快速；下車步行上山約 08:25–08:35 到寺前。'],
-          ['08:35–09:35', '清水寺參拜', '預留約 1 小時參拜與拍照。'],
-          ['09:35–11:00', '產寧坂、二年坂、八坂之塔散步', '11:00 準時開始往清水五条站移動；已排除週三公休與 11:00 後才開的店家。', '', { title: 'Tabelog 清水坂～八坂之塔前 2 名（週三上午營業）', ids: ['kyoto-arabica', 'kyoto-fujinami'] }]
+          ['08:35–09:35', '清水寺參拜', '預留約 1 小時參拜與拍照。', '', null, {
+            title: '動漫聖地對照（名偵探柯南）',
+            spots: [
+              { work: '名偵探柯南《紅之校外旅行》', spot: '清水舞台', scene: '工藤新一與毛利蘭世紀之吻的經典名場面就在清水舞台拍攝。', imgQuery: '名探偵コナン 紅の修学旅行 清水寺 清水の舞台 比較', mapQuery: '清水寺 清水の舞台' }
+            ]
+          }],
+          ['09:35–11:00', '產寧坂、二年坂、八坂之塔散步', '11:00 準時開始往清水五条站移動；已排除週三公休與 11:00 後才開的店家。', '', { title: 'Tabelog 清水坂～八坂之塔前 2 名（週三上午營業）', ids: ['kyoto-arabica', 'kyoto-fujinami'] }, {
+            title: '動漫聖地對照（名偵探柯南）',
+            spots: [
+              { work: '名偵探柯南《迷宮的十字路》', spot: '產寧坂・二年坂・八坂之塔', scene: '服部平次、和葉與柯南在京都老街散步的經典畫面。', imgQuery: '名探偵コナン 迷宮の十字路 産寧坂 二年坂 八坂の塔 聖地', mapQuery: '八坂の塔 産寧坂' }
+            ]
+          }]
         ]
       },
       {
@@ -163,7 +184,14 @@ const days = [
         items: [
           ['11:00–13:00', '清水五条 → 中書島 → 三室戸 → 宇治本店', '11:35 前到清水五条站，搭 11:45 京阪電車。'],
           ['13:00–15:15', '宇治抹茶午餐＆全甜點聖代（伊藤久右衛門 → 辻利兵衛本店）', '順向不折返走法：13:00 先到三室戶站旁「伊藤久右衛門」抽號碼牌吃午餐／特選貪心聖代並買常溫禮盒 → 14:30 過宇治橋順逛通圓與三星園 → 15:00 至 JR 宇治站旁「辻利兵衛本店茶寮」吃濃茶聖代〈宇治之譽〉。若候位太久可改吃「備案」分頁的手打蕎麥麵。', '', { title: '宇治抹茶甜點主選 2 家（12/30 週三營業）', ids: ['uji-itohkyuemon', 'uji-tsujirihei'] }],
-          ['15:15–16:00', '宇治橋散步、沿線採買常溫伴手禮', '依順路動線掃貨：伊藤久右衛門 → 宇治橋（通圓）→ 平等院表參道（三星園）→ 中村藤吉本店賣店／辻利兵衛（7 項常溫伴手禮已加入下方「購物清單」，不含需冷藏品項）。', '', { title: '往 JR 宇治站順路茶屋＆伴手禮賣店', ids: ['uji-tsuen', 'uji-nakamura'] }]
+          ['15:15–16:00', '宇治橋散步、沿線採買常溫伴手禮', '依順路動線掃貨：伊藤久右衛門 → 宇治橋（通圓）→ 平等院表參道（三星園）→ 中村藤吉本店賣店／辻利兵衛（7 項常溫伴手禮已加入下方「購物清單」，不含需冷藏品項）。', '', { title: '往 JR 宇治站順路茶屋＆伴手禮賣店', ids: ['uji-tsuen', 'uji-nakamura'] }, {
+            title: '動漫聖地對照（吹響吧！上低音號）',
+            spots: [
+              { work: '吹響吧！上低音號（響け！ユーフォニアム）', spot: '宇治橋', scene: '久美子放學狂奔、與麗奈對話的最經典名場面（過橋買伴手禮必經）。', imgQuery: '響けユーフォニアム 宇治橋 聖地 比較', mapQuery: '宇治橋 京都' },
+              { work: '吹響吧！上低音號（響け！ユーフォニアム）', spot: '久美子ベンチ（久美子長椅・井川用水機場前）', scene: '久美子最常坐著吹風聊天的河畔長椅，從宇治橋步行約 5 分鐘。', imgQuery: '響けユーフォニアム 久美子ベンチ アニメ 比較', mapQuery: '久美子ベンチ 宇治' },
+              { work: '吹響吧！上低音號（響け！ユーフォニアム）', spot: '朝霧橋・JR 宇治站前茶壺郵筒', scene: '平等院對岸的朝霧橋與回程 JR 宇治站前的茶壺造型郵筒皆為劇中常客。', imgQuery: '響けユーフォニアム 朝霧橋 JR宇治駅 茶壺ポスト 比較', mapQuery: '朝霧橋 宇治' }
+            ]
+          }]
         ]
       },
       {
@@ -239,7 +267,13 @@ const days = [
           ['12:35–13:20', '箕面萱野 → 地鐵難波站', '搭 12:35 列車，13:09 抵難波，出站步行至餐廳。'],
           ['13:20–14:05', '難波午餐', '先用餐補充體力再逛街；12/31 大晦日（除夕）店家可能提早售完或調整營業。', '', { title: 'Tabelog 難波一人午餐前 2 名（12/31 請留意提早打烊）', ids: ['osaka-joroku', 'osaka-chitose'] }],
           ['14:05–14:40', '日本橋電電街／オタロード（宅男路動漫街）', '跨年日店家可能提早打烊，精簡約 35 分鐘逛重點，預留充裕時間給梅田採買。'],
-          ['14:40–15:15', '法善寺橫丁 → 道頓堀 → 心齋橋 PARCO', '由南往北一路逛不折返；順路在心齋橋 PARCO 買 BAUM，逛完即在御堂筋線心齋橋站旁。', '', { title: '沿線 Tabelog 一人小吃前 2 名', ids: ['osaka-meoto', 'osaka-wanaka'] }]
+          ['14:40–15:15', '法善寺橫丁 → 道頓堀 → 心齋橋 PARCO', '由南往北一路逛不折返；順路在心齋橋 PARCO 買 BAUM，逛完即在御堂筋線心齋橋站旁。', '', { title: '沿線 Tabelog 一人小吃前 2 名', ids: ['osaka-meoto', 'osaka-wanaka'] }, {
+            title: '動漫＆遊戲聖地對照（人中之龍・柯南）',
+            spots: [
+              { work: '人中之龍（龍が如く）系列', spot: '法善寺橫丁 → 道頓堀（蒼天堀 1:1 還原）', scene: '遊戲中的蒼天堀與水掛不動尊小巷正是這條散步路線。', imgQuery: '龍が如く 蒼天堀 道頓堀 法善寺横丁 比較', mapQuery: '法善寺横丁 大阪' },
+              { work: '名偵探柯南', spot: '道頓堀・戎橋（固力果看板）', scene: '服部平次大阪主場必出現的經典地標。', imgQuery: '名探偵コナン 道頓堀 戎橋 服部平次 聖地', mapQuery: '道頓堀 戎橋' }
+            ]
+          }]
         ]
       },
       {
@@ -604,6 +638,37 @@ function renderFoodPick(foodPick, hasBackups) {
   `;
 }
 
+function renderAnimePick(animePick) {
+  if (!animePick || !animePick.spots || !animePick.spots.length) return '';
+  return `
+    <details class="anime-tip">
+      <summary>
+        <span class="food-tip-summary-text">
+          <span>🎬 ${esc(animePick.title)}</span>
+          <span class="anime-tip-count">${animePick.spots.length} 處</span>
+        </span>
+      </summary>
+      <ul class="food-pick-list">
+        ${animePick.spots.map(s => `
+          <li class="food-pick-item">
+            <div class="food-pick-head">
+              <span class="food-pick-name">${esc(s.spot)}</span>
+              <span class="anime-work-badge">${esc(s.work)}</span>
+            </div>
+            <ul class="bullet-list food-bullets">
+              <li><strong>對應場景：</strong>${esc(s.scene)}</li>
+            </ul>
+            <div class="food-pick-actions">
+              ${outside(imgSearch(s.imgQuery), '看動漫截圖對照', `看動漫截圖對照：${s.spot}`)}
+              ${s.mapQuery ? outside(map(s.mapQuery), '打卡點地圖', `打卡點地圖：${s.spot}`) : ''}
+            </div>
+          </li>
+        `).join('')}
+      </ul>
+    </details>
+  `;
+}
+
 function renderBackupFoods(foodBackups) {
   if (!foodBackups || !foodBackups.length) return '';
   return `
@@ -676,7 +741,7 @@ function render() {
         <div class="period-group">
           <h2 class="period-label">${esc(g.label)}</h2>
           <ol class="card-stack">
-            ${g.items.map(([time, act, note, busTip, foodPick]) => `
+            ${g.items.map(([time, act, note, busTip, foodPick, animePick]) => `
               <li class="event-card">
                 <div class="event-time">${esc(time)}</div>
                 <div class="event-body">
@@ -684,6 +749,7 @@ function render() {
                   ${renderBullets(note, 'bullet-list event-bullets')}
                   ${busTip ? `<div class="bus-tip"><strong>公車／巴士搭法</strong>${renderBullets(busTip, 'bullet-list tip-bullets')}</div>` : ''}
                   ${renderFoodPick(foodPick, hasFoodBackups)}
+                  ${renderAnimePick(animePick)}
                 </div>
               </li>
             `).join('')}
